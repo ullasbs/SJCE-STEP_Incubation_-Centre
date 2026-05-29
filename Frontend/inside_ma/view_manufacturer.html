@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SJCE - View Manufacturer Details</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    :root {
+      --primary-color: #1a1a1a;
+      --secondary-color: #ffffff;
+      --accent-color: #e63946;
+      --success-color: #27ae60;
+      --text-color: #333333;
+      --light-gray: #f5f5f5;
+      --border-color: #e0e0e0;
+      --spacing-sm: 16px;
+      --spacing-md: 24px;
+      --spacing-lg: 32px;
+      --border-radius: 8px;
+      --font-family: 'Inter', sans-serif;
+      --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    body {
+      font-family: var(--font-family);
+      color: var(--text-color);
+      line-height: 1.6;
+      background-color: var(--light-gray);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 var(--spacing-md);
+      width: 100%;
+    }
+
+    header {
+      background-color: var(--primary-color);
+      color: var(--secondary-color);
+      padding: var(--spacing-sm) 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-sm);
+    }
+
+    .logo { height: 50px; width: auto; }
+
+    .header-title h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 0;
+    }
+
+    .header-title p {
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+
+    .logout-btn {
+      background-color: transparent;
+      border: 1px solid rgba(255,255,255,0.3);
+      color: white;
+      padding: 8px 16px;
+      border-radius: var(--border-radius);
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    main {
+      flex: 1;
+      padding: var(--spacing-lg) 0;
+    }
+
+    .page-header {
+      text-align: center;
+      margin-bottom: var(--spacing-lg);
+    }
+
+    .page-header h2 {
+      font-size: 2rem;
+      color: var(--primary-color);
+      margin-bottom: 8px;
+    }
+
+    .details-container {
+      background: white;
+      border-radius: var(--border-radius);
+      box-shadow: var(--box-shadow);
+      padding: var(--spacing-lg);
+    }
+
+    .detail-row {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      padding: var(--spacing-sm) 0;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .detail-row:last-child {
+      border-bottom: none;
+    }
+
+    .detail-label {
+      font-weight: 600;
+      color: #666;
+    }
+
+    .detail-value {
+      color: var(--text-color);
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .status-pending {
+      background-color: #fff3cd;
+      color: #856404;
+    }
+
+    .status-approved {
+      background-color: #d4edda;
+      color: #155724;
+    }
+
+    .status-rejected {
+      background-color: #f8d7da;
+      color: #721c24;
+    }
+
+    .file-link {
+      color: #3498db;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .file-link:hover {
+      text-decoration: underline;
+    }
+
+    .btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: var(--border-radius);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 1rem;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn-primary {
+      background-color: #3498db;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background-color: #2980b9;
+    }
+
+    .btn-secondary {
+      background-color: #95a5a6;
+      color: white;
+    }
+
+    .btn-secondary:hover {
+      background-color: #7f8c8d;
+    }
+
+    .btn-danger {
+      background-color: var(--accent-color);
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background-color: #c0392b;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin-top: var(--spacing-lg);
+      padding-top: var(--spacing-md);
+      border-top: 1px solid var(--border-color);
+      flex-wrap: wrap;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 60px 20px;
+      font-size: 1.2rem;
+      color: #666;
+    }
+
+    footer {
+      background-color: var(--secondary-color);
+      padding: var(--spacing-lg) 0;
+      border-top: 1px solid var(--border-color);
+      margin-top: auto;
+      text-align: center;
+      color: var(--text-color);
+      opacity: 0.7;
+    }
+
+    @media (max-width: 768px) {
+      .detail-row {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+
+      .action-buttons {
+        flex-direction: column;
+      }
+
+      .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="header-content">
+        <div class="logo-container">
+          <img src="https://www.sjcestep.in/images/home/step-logo-updated.png" alt="SJCE Logo" class="logo">
+          <div class="header-title">
+            <h1>SJCE Incubation Center</h1>
+            <p>Manufacturer Details</p>
+          </div>
+        </div>
+        <button class="logout-btn" onclick="handleLogout()">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <div class="page-header">
+        <h2 id="pageTitle">Manufacturer Details</h2>
+      </div>
+
+      <div id="loadingDiv" class="loading">
+        Loading manufacturer details...
+      </div>
+
+      <div id="detailsContainer" class="details-container" style="display: none;">
+        <div class="detail-row">
+          <div class="detail-label">ID:</div>
+          <div class="detail-value" id="id">-</div>
+        </div>
+
+        <div class="detail-row">
+          <div class="detail-label">Manufacturer Name:</div>
+          <div class="detail-value" id="manufacturer_name">-</div>
+        </div>
+
+        <div class="detail-row">
+          <div class="detail-label">Customer Requirements:</div>
+          <div class="detail-value" id="customer_requirements">-</div>
+        </div>
+
+        <div class="detail-row">
+          <div class="detail-label">Product Summary:</div>
+          <div class="detail-value" id="product_summary">-</div>
+        </div>
+
+        <div class="detail-row">
+          <div class="detail-label">Product Details:</div>
+          <div class="detail-value" id="product_details">-</div>
+        </div>
+
+        <div class="detail-row">
+          <div class="detail-label">Additional File:</div>
+          <div class="detail-value" id="additional_file">-</div>
+        </div>
+
+        <div class="detail-row">
+          <div class="detail-label">Status:</div>
+          <div class="detail-value" id="status">-</div>
+        </div>
+
+        <div class="detail-row">
+          <div class="detail-label">Upload Date:</div>
+          <div class="detail-value" id="upload_date">-</div>
+        </div>
+
+        <div class="action-buttons">
+          <a href="view_all_manufacturers.html" class="btn btn-secondary">← Back to List</a>
+          <button class="btn btn-primary" onclick="editManufacturer()">Edit</button>
+          <button class="btn btn-danger" onclick="deleteManufacturer()">Delete</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2025 SJCE Incubation Center. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="../js/config.js"></script>
+  <script>
+    let manufacturerId = null;
+    let manufacturerData = null;
+
+    // Check authentication
+    if (!API.isAuthenticated()) {
+      alert('Please login to access this page.');
+      window.location.href = '../login.html';
+    }
+
+    // Get manufacturer ID from URL
+    const urlParams = new URLSearchParams(window.location.search);
+    manufacturerId = urlParams.get('id');
+
+    if (!manufacturerId) {
+      alert('No manufacturer ID provided');
+      window.location.href = 'view_all_manufacturers.html';
+    }
+
+    // Load manufacturer details
+    window.addEventListener('DOMContentLoaded', async function() {
+      await loadManufacturerDetails();
+    });
+
+    async function loadManufacturerDetails() {
+      const loadingDiv = document.getElementById('loadingDiv');
+      const detailsContainer = document.getElementById('detailsContainer');
+
+      try {
+        const response = await API.get(API_CONFIG.ENDPOINTS.READ_MANUFACTURERS, { id: manufacturerId });
+
+        if (response.success && response.data) {
+          manufacturerData = response.data;
+          displayManufacturerDetails(manufacturerData);
+          loadingDiv.style.display = 'none';
+          detailsContainer.style.display = 'block';
+        } else {
+          loadingDiv.innerHTML = '<p style="color: #e74c3c;">Manufacturer not found</p>';
+          setTimeout(() => {
+            window.location.href = 'view_all_manufacturers.html';
+          }, 2000);
+        }
+      } catch (error) {
+        console.error('Error loading manufacturer:', error);
+        loadingDiv.innerHTML = '<p style="color: #e74c3c;">Error loading data. Please try again.</p>';
+      }
+    }
+
+    function displayManufacturerDetails(data) {
+      document.getElementById('id').textContent = data.id;
+      document.getElementById('manufacturer_name').textContent = data.manufacturer_name;
+      document.getElementById('pageTitle').textContent = data.manufacturer_name;
+
+      // Handle files
+      const fileFields = ['customer_requirements', 'product_summary', 'product_details', 'additional_file'];
+      fileFields.forEach(field => {
+        const element = document.getElementById(field);
+        if (data[field]) {
+          const fileUrl = API.getFileUrl(data[field]);
+          console.log(`File field: ${field}, DB path: ${data[field]}, Generated URL: ${fileUrl}`);
+          element.innerHTML = `<a href="${fileUrl}" class="file-link" target="_blank">📎 View File</a>`;
+        } else {
+          element.textContent = 'No file uploaded';
+        }
+      });
+
+      // Status badge
+      const status = data.status || 'pending';
+      document.getElementById('status').innerHTML = 
+        `<span class="status-badge status-${status}">${status.toUpperCase()}</span>`;
+
+      // Upload date
+      document.getElementById('upload_date').textContent = formatDate(data.upload_date);
+    }
+
+    function editManufacturer() {
+      window.location.href = `edit_manufacturer.html?id=${manufacturerId}`;
+    }
+
+    async function deleteManufacturer() {
+      if (!confirm(`Are you sure you want to delete "${manufacturerData.manufacturer_name}"?\n\nThis action cannot be undone.`)) {
+        return;
+      }
+
+      try {
+        const response = await API.delete(API_CONFIG.ENDPOINTS.DELETE_MANUFACTURER, { id: manufacturerId });
+
+        if (response.success) {
+          alert('Manufacturer deleted successfully!');
+          window.location.href = 'view_all_manufacturers.html';
+        } else {
+          alert('Error: ' + (response.message || 'Failed to delete manufacturer'));
+        }
+      } catch (error) {
+        console.error('Delete error:', error);
+        alert('Failed to delete manufacturer. Please try again.');
+      }
+    }
+
+    async function handleLogout() {
+      if (confirm('Are you sure you want to logout?')) {
+        await API.logout();
+      }
+    }
+  </script>
+</body>
+</html>

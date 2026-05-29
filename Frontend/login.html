@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SJCE Incubation Center - Login</title>
+    <style>
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary-blue: #1a365d;
+            --accent-blue: #2d5b8f;
+            --light-blue: #e8f0fe;
+            --dark-gray: #333;
+            --medium-gray: #666;
+            --light-gray: #f5f5f5;
+            --white: #ffffff;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            background-color: var(--light-gray);
+            color: var(--dark-gray);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 16px;
+        }
+
+        /* Header Styles */
+        header {
+            background-color: black;
+            color: var(--white);
+            padding: 16px 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .logo {
+            height: 50px;
+            width: auto;
+        }
+
+        .header-title h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .header-title p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 24px;
+        }
+
+        nav a {
+            color: var(--white);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+            padding: 8px 0;
+            position: relative;
+        }
+
+        nav a:hover {
+            opacity: 0.8;
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: var(--white);
+            transition: var(--transition);
+        }
+
+        nav a:hover::after {
+            width: 100%;
+        }
+
+        /* Main Content Styles */
+        main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 0;
+        }
+
+        .page {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 420px;
+            background-color: var(--white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 32px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--primary-blue);
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .card h2 {
+            color: var(--primary-blue);
+            margin-bottom: 8px;
+            font-size: 1.6rem;
+        }
+
+        .subtitle {
+            color: var(--medium-gray);
+            font-size: 0.9rem;
+            margin-bottom: 24px;
+        }
+
+        form {
+            display: grid;
+            gap: 16px;
+        }
+
+        label {
+            display: grid;
+            gap: 8px;
+            font-weight: 600;
+            color: var(--dark-gray);
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"] {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="password"]:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 2px rgba(45, 91, 143, 0.2);
+        }
+
+        .primary-btn {
+            display: inline-block;
+            background-color: var(--primary-blue);
+            color: var(--white);
+            border: none;
+            border-radius: var(--border-radius);
+            padding: 12px 16px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+            width: 100%;
+        }
+
+        .primary-btn:hover {
+            background-color: black;
+            transform: translateY(-2px);
+        }
+
+        .primary-btn:active {
+            transform: translateY(0);
+        }
+
+        .status {
+            min-height: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .signup-note {
+            margin-top: 20px;
+            padding: 15px;
+            background: var(--light-blue);
+            border-radius: 6px;
+            font-size: 0.85rem;
+        }
+
+        .signup-note .note-links {
+            margin-top: 6px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .signup-note .link-separator {
+            color: var(--medium-gray);
+        }
+
+        .signup-note a {
+            color: var(--primary-blue);
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .signup-note a:hover {
+            text-decoration: underline;
+        }
+
+        /* Footer Styles */
+        footer {
+            background-color: black;
+            color: var(--white);
+            padding: 32px 0;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 32px;
+        }
+
+        .footer-logo {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .footer-logo img {
+            height: 50px;
+            margin-bottom: 16px;
+        }
+
+        .footer-logo p {
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .footer-links {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .footer-links h3 {
+            margin-bottom: 16px;
+            font-size: 1.1rem;
+        }
+
+        .footer-links ul {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 8px;
+        }
+
+        .footer-links a {
+            color: var(--white);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .footer-links a:hover {
+            opacity: 0.8;
+        }
+
+        .copyright {
+            text-align: center;
+            margin-top: 32px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        /* Responsive Styles */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 16px;
+                text-align: center;
+            }
+
+            nav ul {
+                justify-content: center;
+            }
+
+            .footer-content {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header Section -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo-container">
+                    <img src="../uploads/images.png" alt="TSMC Logo" class="logo">
+                    <div class="header-title">
+                        <h1>TSMC Manufacturing</h1>
+                        <p>Management System</p>
+                    </div>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="about.html">About Us</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <div class="container">
+            <div class="page">
+                <section class="card" aria-labelledby="loginTitle">
+                    <div class="eyebrow">Secure access</div>
+                    <h2 id="loginTitle">SJCE Incubation Center - Login</h2>
+                    <p class="subtitle">Access your dashboard with your credentials</p>
+
+                    <form id="loginForm" novalidate>
+                        <label for="fullName">
+                            Full Name
+                            <input type="text" id="fullName" placeholder="Enter your full name" autocomplete="name">
+                        </label>
+
+                        <label for="email">
+                            Email Address
+                            <input type="email" id="email" placeholder="Enter your email" autocomplete="email" required>
+                        </label>
+
+                        <label for="password">
+                            Password
+                            <input type="password" id="password" placeholder="Enter your password" autocomplete="current-password" required>
+                        </label>
+
+                        <button id="btn" type="submit" class="primary-btn">Login</button>
+                        <p id="msg" class="status" role="status" aria-live="polite"></p>
+                    </form>
+
+                    <div class="signup-note">
+                        <div><strong>Don't have an account?</strong></div>
+                        <div class="note-links">
+                            <a href="signup.html">Sign up here</a>
+                            <span class="link-separator">|</span>
+                            <a href="forgot_password.html">Forgot password?</a>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer Section -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <img src="https://www.sjcestep.in/images/home/step-logo-updated.png" alt="SJCE Incubation Center Logo">
+                    <p>SJCE-STEP-JSS Technical Institution Campus-ManasaGangotri, Mysore-570006</p>
+                </div>
+                <div class="footer-links">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="about.html">About Us</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2025 SJCE Incubation Center. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Load API Configuration -->
+    <script src="./js/config.js"></script>
+    
+    <!-- Login Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const fullNameInput = document.getElementById('fullName');
+            const emailInput = document.getElementById('email');
+            const passwordInput = document.getElementById('password');
+            const loginBtn = document.getElementById('btn');
+            const msgDiv = document.getElementById('msg');
+            
+            function showMessage(message, isError = false) {
+                msgDiv.textContent = message;
+                msgDiv.style.color = isError ? '#e53e3e' : '#27ae60';
+                msgDiv.style.display = 'block';
+                msgDiv.style.marginTop = '10px';
+                msgDiv.style.fontWeight = '600';
+            }
+            
+            function clearMessage() {
+                msgDiv.textContent = '';
+                msgDiv.style.display = 'none';
+            }
+            
+            async function handleLogin(e) {
+                e.preventDefault();
+                clearMessage();
+                
+                const fullName = fullNameInput.value.trim();
+                const email = emailInput.value.trim();
+                const password = passwordInput.value;
+                
+                // Validation
+                if (!email || !password) {
+                    showMessage('Please enter both email and password', true);
+                    return;
+                }
+                
+                // Disable button during login
+                loginBtn.disabled = true;
+                loginBtn.textContent = 'Logging in...';
+                
+                try {
+                    // Make API call to backend
+                    const response = await fetch('http://localhost:8000/users/signin', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            email: email,
+                            password: password
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (response.ok && data.message === 'Signin successful') {
+                        // Store token and user info in localStorage
+                        localStorage.setItem('token', data.token);
+                        const fallbackName = data.name || fullName || email.split('@')[0];
+                        localStorage.setItem('userName', fallbackName);
+                        localStorage.setItem('userRole', data.role || 'employee');
+                        
+                        showMessage('Login successful! Redirecting...');
+                        
+                        // Redirect to main dashboard after short delay
+                        setTimeout(() => {
+                            window.location.href = 'main_dashboard.html';
+                        }, 500);
+                    } else {
+                        showMessage(data.error || 'Invalid credentials', true);
+                        loginBtn.disabled = false;
+                        loginBtn.textContent = 'Login';
+                    }
+                } catch (error) {
+                    console.error('Login error:', error);
+                    showMessage('Login failed: Please check your connection', true);
+                    loginBtn.disabled = false;
+                    loginBtn.textContent = 'Login';
+                }
+            }
+            
+            // Add event listeners
+            loginBtn.addEventListener('click', handleLogin);
+            
+            // Allow Enter key to submit
+            passwordInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    handleLogin(e);
+                }
+            });
+            
+            emailInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    passwordInput.focus();
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+

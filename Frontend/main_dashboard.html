@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Main Dashboard - HR & Manufacturing System</title>
+    <script src="js/auth_guard.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        header {
+            background-color: black;
+            color: white;
+            padding: 16px 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo-title {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-img {
+            height: 50px;
+            width: auto;
+        }
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .logout-btn {
+            background-color: white;
+            color: black;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        /* Main content */
+        main {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+            width: 100%;
+            flex: 1;
+        }
+
+        .welcome {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .welcome h2 {
+            color: #1a365d;
+            margin-bottom: 10px;
+            font-size: 1.5rem;
+        }
+
+        .welcome p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        /* Simple button grid */
+        .button-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        /* Simple button styling - NO icons, NO animations, matching HR style exactly */
+        .dash-button {
+            background-color: white;
+            padding: 20px;
+            border: 2px solid black;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .dash-button h3 {
+            color: #1a365d;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+
+        .dash-button p {
+            color: #666;
+            font-size: 0.85rem;
+        }
+
+        /* Footer */
+        footer {
+            background-color: black;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: auto;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="header-content">
+            <div class="logo-title">
+                <img src="../uploads/images.png" alt="TSMC Logo" class="logo-img">
+                <h1>Main Dashboard</h1>
+            </div>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </header>
+
+    <!-- Main content -->
+    <main>
+        <div class="welcome">
+            <h2 id="welcomeMessage">Welcome to the Dashboard</h2>
+            <p>Select a module to continue</p>
+        </div>
+
+        <div class="button-grid">
+            <!-- HR Module -->
+            <div class="dash-button" onclick="goToHR()">
+                <h3>HR Management</h3>
+                <p>Manage employee leaves and balances</p>
+            </div>
+
+            <!-- Manufacturing Module -->
+            <div class="dash-button" onclick="goToManufacturing()">
+                <h3>Manufacturing Management</h3>
+                <p>Manage customers, products and operations</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2025 HR & Manufacturing System. All rights reserved.</p>
+    </footer>
+
+    <script src="js/auth_guard.js"></script>
+    <script>
+        // Check if user is logged in
+        const token = localStorage.getItem('token');
+        const userName = localStorage.getItem('userName');
+        
+        if (!token) {
+            alert('Please login first');
+            window.location.href = 'login.html';
+        }
+
+        // Display user name if available
+        if (userName) {
+            document.getElementById('welcomeMessage').textContent = 'Welcome, ' + userName;
+        }
+
+        // Navigate to HR Dashboard
+        function goToHR() {
+            window.location.href = 'hr_dashboard.html';
+        }
+
+        // Navigate to Manufacturing Dashboard
+        function goToManufacturing() {
+            window.location.href = 'inside_ma/manufacturer_dashboard.html';
+        }
+
+        // Logout function
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('token');
+                localStorage.removeItem('userName');
+                localStorage.removeItem('userRole');
+                window.location.href = 'login.html';
+            }
+        }
+    </script>
+</body>
+</html>

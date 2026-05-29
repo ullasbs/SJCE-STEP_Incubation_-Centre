@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Employee Leave Balance</title>
+    <style>
+        /* Simple styling for the page */
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        
+        .selection-box {
+            margin: 30px 0;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: #555;
+        }
+        
+        select {
+            width: 100%;
+            padding: 10px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        
+        button:hover {
+            background-color: #45a049;
+        }
+        
+        button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .results {
+            margin-top: 30px;
+            display: none;
+        }
+        
+        .balance-card {
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-radius: 5px;
+            border-left: 5px solid #4CAF50;
+        }
+        
+        .balance-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .balance-item:last-child {
+            border-bottom: none;
+        }
+        
+        .balance-label {
+            font-weight: bold;
+            color: #555;
+        }
+        
+        .balance-value {
+            color: #333;
+            font-size: 18px;
+        }
+        
+        .error {
+            color: red;
+            padding: 10px;
+            background-color: #ffe6e6;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Admin Dashboard</h1>
+        <p style="text-align: center; color: #666;">Select an employee to view their leave balance</p>
+        
+        <!-- STEP 1: Dropdown to select employee -->
+        <div class="selection-box">
+            <label for="employeeSelect">Select Employee:</label>
+            <select id="employeeSelect">
+                <option value="">-- Choose an employee --</option>
+                <!-- Employee names will be loaded here from backend -->
+            </select>
+            
+            <!-- STEP 2: Button to fetch balance -->
+            <button id="fetchButton" disabled>Fetch Leave Balance</button>
+        </div>
+        
+        <!-- STEP 3: Show results here -->
+        <div class="results" id="resultsDiv">
+            <h3 id="employeeName"></h3>
+            <div class="balance-card">
+                <div class="balance-item">
+                    <span class="balance-label">Earned Leave (EL):</span>
+                    <span class="balance-value" id="elValue">-</span>
+                </div>
+                <div class="balance-item">
+                    <span class="balance-label">Casual Leave (CL):</span>
+                    <span class="balance-value" id="clValue">-</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Show errors if any -->
+        <div id="errorDiv"></div>
+    </div>
+
+    <script>
+        // ==================================================================
+        // STEP 1: When page loads, fetch all employee names from backend
+        // ==================================================================
+        window.addEventListener('DOMContentLoaded', function() {
+            fetchEmployeeNames();
+        });
+
+        // Function to get employee names from backend
+        function fetchEmployeeNames() {
+            // Call the backend API to get list of employees
+            fetch('http://localhost:8000/api/admin/employees')
+                .then(response => response.json())  // Convert response to JSON format
+                .then(data => {
+                    if (data.success) {
+                        // Get the dropdown element from HTML
+                        const dropdown = document.getElementById('employeeSelect');
+                        
+                        // Loop through each employee name returned from backend
+                        data.employees.forEach(employeeName => {
+                            // Create a new option element for dropdown
+                            const option = document.createElement('option');
+                            option.value = employeeName;  // Store the NAME as value (NOT ID!)
+                            option.textContent = employeeName;  // Display the NAME in dropdown
+                            
+                            // Add this option to the dropdown
+                            dropdown.appendChild(option);
+                        });
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching employees:', error);
+                    showError('Failed to load employee list');
+                });
+        }
+
+        // ==================================================================
+        // STEP 2: Enable button when user selects an employee from dropdown
+        // ==================================================================
+        document.getElementById('employeeSelect').addEventListener('change', function() {
+            // Get the selected employee name
+            const selectedName = this.value;
+            const fetchButton = document.getElementById('fetchButton');
+            
+            // Enable button only if an employee is selected
+            if (selectedName) {
+                fetchButton.disabled = false;
+            } else {
+                fetchButton.disabled = true;
+            }
+            
+            // Hide previous results when user changes selection
+            document.getElementById('resultsDiv').style.display = 'none';
+            document.getElementById('errorDiv').innerHTML = '';
+        });
+
+        // ==================================================================
+        // STEP 3: When button is clicked, fetch leave balance from backend
+        // ==================================================================
+        document.getElementById('fetchButton').addEventListener('click', function() {
+            // Get the selected employee name from dropdown
+            const selectedName = document.getElementById('employeeSelect').value;
+            
+            // Clear any previous error messages
+            document.getElementById('errorDiv').innerHTML = '';
+            
+            // Make API call to backend with employee NAME (not ID!)
+            // The URL will be: http://localhost:8000/api/admin/employee-balance/John
+            fetch(`http://localhost:8000/api/admin/employee-balance/${selectedName}`)
+                .then(response => response.json())  // Convert response to JSON
+                .then(data => {
+                    if (data.success) {
+                        // Display the employee name at top
+                        document.getElementById('employeeName').textContent = 
+                            'Leave Balance for: ' + data.employeeName;
+                        
+                        // Display the leave balances
+                        document.getElementById('elValue').textContent = data.balance.el;
+                        document.getElementById('clValue').textContent = data.balance.cl;
+                        
+                        // Make the results section visible
+                        document.getElementById('resultsDiv').style.display = 'block';
+                    } else {
+                        // If backend returns error, show it
+                        showError(data.message || 'Failed to fetch balance');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showError('Error connecting to server. Make sure backend is running!');
+                });
+        });
+
+        // ==================================================================
+        // Helper function to display error messages
+        // ==================================================================
+        function showError(message) {
+            const errorDiv = document.getElementById('errorDiv');
+            errorDiv.className = 'error';
+            errorDiv.textContent = message;
+        }
+    </script>
+</body>
+</html>

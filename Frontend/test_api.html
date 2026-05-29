@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>API Test</title>
+</head>
+<body>
+    <h1>API Connection Test</h1>
+    <button onclick="testAPI()">Test API Connection</button>
+    <button onclick="testLogin()">Test Login</button>
+    <pre id="output" style="background: #f0f0f0; padding: 20px; margin-top: 20px;"></pre>
+
+    <script src="./js/config.js"></script>
+    <script>
+        const output = document.getElementById('output');
+
+        async function testAPI() {
+            output.textContent = 'Testing API connection...\n';
+            
+            try {
+                const url = 'http://localhost/Incubation_center/Server/api/test.php';
+                output.textContent += 'URL: ' + url + '\n';
+                
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                output.textContent += 'Status: ' + response.status + '\n';
+                output.textContent += 'Response: ' + JSON.stringify(data, null, 2);
+            } catch (error) {
+                output.textContent += 'ERROR: ' + error.message;
+            }
+        }
+
+        async function testLogin() {
+            output.textContent = 'Testing login...\n';
+            
+            try {
+                const url = API_CONFIG.BASE_URL + API_CONFIG.ENDPOINTS.LOGIN;
+                output.textContent += 'URL: ' + url + '\n';
+                
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username: 'manufacturer_user',
+                        password: 'password123'
+                    })
+                });
+                
+                output.textContent += 'Status: ' + response.status + '\n';
+                
+                const data = await response.json();
+                output.textContent += 'Response: ' + JSON.stringify(data, null, 2);
+                
+                if (data.success && data.data && data.data.token) {
+                    output.textContent += '\n\n✅ LOGIN SUCCESSFUL!';
+                    output.textContent += '\nToken: ' + data.data.token.substring(0, 20) + '...';
+                    output.textContent += '\nUser: ' + JSON.stringify(data.data.user, null, 2);
+                } else {
+                    output.textContent += '\n\n❌ LOGIN FAILED';
+                }
+            } catch (error) {
+                output.textContent += '\n\nERROR: ' + error.message;
+                output.textContent += '\n' + error.stack;
+            }
+        }
+    </script>
+</body>
+</html>

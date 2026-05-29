@@ -1,0 +1,76 @@
+╔═══════════════════════════════════════════════════════════════╗
+║                                                               ║
+║         HR MANAGEMENT SYSTEM - QUICK START GUIDE              ║
+║                                                               ║
+╚═══════════════════════════════════════════════════════════════╝
+
+┌───────────────────────────────────────────────────────────────┐
+│  FOR CLIENTS (Easy Method)                                    │
+└───────────────────────────────────────────────────────────────┘
+
+  1. Double-click: START_APPLICATION.bat
+  
+  2. Wait 3 seconds (server starts automatically)
+  
+  3. Login page opens in your browser
+  
+  4. Login and use the application!
+  
+  ⚠️  IMPORTANT: Keep the black server window open!
+
+
+┌───────────────────────────────────────────────────────────────┐
+│  TROUBLESHOOTING                                              │
+└───────────────────────────────────────────────────────────────┘
+
+  Problem: "Error connecting to server"
+  ➜ Make sure the black server window is still open
+  ➜ If closed, double-click START_APPLICATION.bat again
+  
+  Problem: Server won't start
+  ➜ Check if MongoDB is running (see README_FOR_CLIENT.md)
+  ➜ Make sure no other program is using port 8000
+  
+  Problem: Can't login
+  ➜ Make sure you created an account first (signup)
+  ➜ Check your email and password are correct
+  
+  Problem: Redirected to wrong page
+  ➜ This has been FIXED! Should go to HR dashboard now
+
+
+┌───────────────────────────────────────────────────────────────┐
+│  WHAT'S NEW - RECENT FIXES                                    │
+└───────────────────────────────────────────────────────────────┘
+
+  ✅ Login now goes to HR Dashboard (not index page)
+  ✅ HR Dashboard has simple, clean design (no animations)
+  ✅ Easy one-click startup with START_APPLICATION.bat
+  ✅ Leave requests show clear success/error messages
+  ✅ All server connection errors fixed
+
+
+┌───────────────────────────────────────────────────────────────┐
+│  DAILY USAGE                                                  │
+└───────────────────────────────────────────────────────────────┘
+
+  Start:  Double-click START_APPLICATION.bat
+  
+  Use:    Login → HR Dashboard → Choose action
+  
+  Stop:   Close the server window (black window)
+
+
+┌───────────────────────────────────────────────────────────────┐
+│  NEED MORE HELP?                                              │
+└───────────────────────────────────────────────────────────────┘
+
+  📄 Read: README_FOR_CLIENT.md (detailed instructions)
+  📄 Read: CHANGES_SUMMARY.md (what was fixed)
+  
+  Still need help? Contact your IT support.
+
+
+═══════════════════════════════════════════════════════════════
+              Application is ready to use! 🎉
+═══════════════════════════════════════════════════════════════

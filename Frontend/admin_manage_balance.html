@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Manage Leave Balance</title>
+    <script src="js/auth_guard.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+        }
+
+        header {
+            background-color: #1a365d;
+            color: white;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .back-btn {
+            background-color: white;
+            color: #1a365d;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .back-btn:hover {
+            background-color: #f0f0f0;
+        }
+
+        main {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .container {
+            background-color: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #1a365d;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #1a365d;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background-color: #1a365d;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #2d5b8f;
+        }
+
+        button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            margin-top: 10px;
+        }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 20px;
+            text-align: center;
+            font-weight: 500;
+            display: none;
+        }
+
+        .message.success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .current-balance {
+            background-color: #e8f4fd;
+            padding: 20px;
+            border-radius: 4px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .current-balance h3 {
+            color: #1a365d;
+            margin-bottom: 15px;
+        }
+
+        .balance-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .balance-item {
+            text-align: center;
+            padding: 15px;
+            background-color: white;
+            border-radius: 4px;
+        }
+
+        .balance-label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .balance-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1a365d;
+        }
+
+        .info-text {
+            font-size: 14px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .divider {
+            border-top: 2px solid #e0e0e0;
+            margin: 30px 0;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <h2>Manage Leave Balance</h2>
+            <a href="hr_dashboard.html" class="back-btn">← Back to Dashboard</a>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <h1>Manage Employee Leave Balance</h1>
+            <p class="subtitle">View and update employee leave balances</p>
+
+            <!-- Step 1: Select Employee -->
+            <div class="form-section">
+                <div class="form-group">
+                    <label for="employeeSelect">Select Employee</label>
+                    <select id="employeeSelect">
+                        <option value="">-- Loading employees... --</option>
+                    </select>
+                    <p class="info-text">Select an employee to view their current balance</p>
+                </div>
+
+                <button id="viewBalanceBtn" disabled>View Current Balance</button>
+            </div>
+
+            <!-- Current Balance Display -->
+            <div id="currentBalance" class="current-balance">
+                <h3>Current Leave Balance for <span id="employeeName"></span></h3>
+                <div class="balance-grid">
+                    <div class="balance-item">
+                        <div class="balance-label">Earned Leave</div>
+                        <div class="balance-value" id="currentEL">--</div>
+                    </div>
+                    <div class="balance-item">
+                        <div class="balance-label">Casual Leave</div>
+                        <div class="balance-value" id="currentCL">--</div>
+                    </div>
+                    <div class="balance-item">
+                        <div class="balance-label">Sick Leave</div>
+                        <div class="balance-value" id="currentSL">--</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- Step 2: Update Balance -->
+            <div class="form-section" id="updateSection" style="display: none;">
+                <h3 style="color: #1a365d; margin-bottom: 20px;">Update Leave Balance</h3>
+
+                <div class="form-group">
+                    <label for="elInput">Earned Leave (EL)</label>
+                    <input type="number" id="elInput" min="0" placeholder="Enter new EL balance">
+                </div>
+
+                <div class="form-group">
+                    <label for="clInput">Casual Leave (CL)</label>
+                    <input type="number" id="clInput" min="0" placeholder="Enter new CL balance">
+                </div>
+
+                <div class="form-group">
+                    <label for="slInput">Sick Leave (SL)</label>
+                    <input type="number" id="slInput" min="0" placeholder="Enter new SL balance">
+                </div>
+
+                <button id="updateBtn">Update Leave Balance</button>
+                <button class="btn-secondary" onclick="window.location.reload()">Reset Form</button>
+
+                <div id="message" class="message"></div>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/auth_guard.js"></script>
+    <script>
+        // SIMPLE TOKEN CHECK - Beginner Friendly!
+        // Step 1: Get token from localStorage
+        const token = localStorage.getItem('token');
+        
+        // Step 2: If no token exists, redirect to login
+        if (!token) {
+            alert('Please login first');
+            window.location.href = 'login.html';
+        }
+        // Token will be verified when making API calls
+
+        // Get elements
+        const employeeSelect = document.getElementById('employeeSelect');
+        const viewBalanceBtn = document.getElementById('viewBalanceBtn');
+        const currentBalance = document.getElementById('currentBalance');
+        const employeeName = document.getElementById('employeeName');
+        const currentEL = document.getElementById('currentEL');
+        const currentCL = document.getElementById('currentCL');
+        const currentSL = document.getElementById('currentSL');
+        const updateSection = document.getElementById('updateSection');
+        const elInput = document.getElementById('elInput');
+        const clInput = document.getElementById('clInput');
+        const slInput = document.getElementById('slInput');
+        const updateBtn = document.getElementById('updateBtn');
+        const messageDiv = document.getElementById('message');
+
+        // Store current employee info
+        let currentEmployeeId = ''; // Store the actual user ID for updates
+        let currentEmployeeName = '';
+
+        // Show message
+        function showMessage(text, type) {
+            messageDiv.textContent = text;
+            messageDiv.className = 'message ' + type;
+            messageDiv.style.display = 'block';
+        }
+
+        function clearMessage() {
+            messageDiv.style.display = 'none';
+        }
+
+        // Load employees
+        async function loadEmployees() {
+            try {
+                const response = await fetch('http://localhost:8000/api/admin/employees', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': 'Bearer ' + token,
+                        'Cookie': 'token=' + token
+                    },
+                    credentials: 'include'
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    employeeSelect.innerHTML = '<option value="">-- Select an Employee --</option>';
+                    
+                    // Add each employee
+                    data.employees.forEach(employee => {
+                        const option = document.createElement('option');
+                        option.value = employee;
+                        option.textContent = employee;
+                        employeeSelect.appendChild(option);
+                    });
+                } else {
+                    employeeSelect.innerHTML = '<option value="">Error loading employees</option>';
+                }
+            } catch (error) {
+                console.error('Error loading employees:', error);
+                employeeSelect.innerHTML = '<option value="">Error loading employees</option>';
+            }
+        }
+
+        // Enable button when employee selected
+        employeeSelect.addEventListener('change', function() {
+            if (this.value) {
+                viewBalanceBtn.disabled = false;
+                currentEmployeeName = this.value;
+            } else {
+                viewBalanceBtn.disabled = true;
+                currentBalance.style.display = 'none';
+                updateSection.style.display = 'none';
+            }
+        });
+
+        // View balance
+        viewBalanceBtn.addEventListener('click', async function() {
+            const selectedEmployee = employeeSelect.value;
+            
+            if (!selectedEmployee) {
+                alert('Please select an employee');
+                return;
+            }
+
+            viewBalanceBtn.disabled = true;
+            viewBalanceBtn.textContent = 'Loading...';
+
+            try {
+                const response = await fetch(`http://localhost:8000/api/admin/employeeBalance/${selectedEmployee}`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': 'Bearer ' + token,
+                        'Cookie': 'token=' + token
+                    },
+                    credentials: 'include'
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    // Store the userId for later use when updating
+                    currentEmployeeId = data.userId;
+                    currentEmployeeName = data.employeeName;
+                    
+                    // Previous behavior: used EL/CL/SL values directly without SL fallback.
+                    const balance = data.balance || {};
+                    const safeSL = typeof balance.sl === 'number' ? balance.sl : 7;
+
+                    // Display current balance
+                    employeeName.textContent = data.employeeName;
+                    currentEL.textContent = balance.el;
+                    currentCL.textContent = balance.cl;
+                    currentSL.textContent = safeSL;
+                    
+                    // Pre-fill update inputs
+                    elInput.value = balance.el;
+                    clInput.value = balance.cl;
+                    slInput.value = safeSL;
+                    
+                    currentBalance.style.display = 'block';
+                    updateSection.style.display = 'block';
+                } else {
+                    alert(data.message || 'Failed to load employee balance');
+                }
+            } catch (error) {
+                console.error('Error fetching balance:', error);
+                alert('Error connecting to server');
+            }
+
+            viewBalanceBtn.disabled = false;
+            viewBalanceBtn.textContent = 'View Current Balance';
+        });
+
+        // Update balance
+        updateBtn.addEventListener('click', async function() {
+            clearMessage();
+
+            const el = parseInt(elInput.value);
+            const cl = parseInt(clInput.value);
+            const sl = parseInt(slInput.value);
+
+            // Validate
+            if (isNaN(el) || isNaN(cl) || isNaN(sl)) {
+                showMessage('Please enter valid numbers for all leave types', 'error');
+                return;
+            }
+
+            if (el < 0 || cl < 0 || sl < 0) {
+                showMessage('Leave balances cannot be negative', 'error');
+                return;
+            }
+
+            updateBtn.disabled = true;
+            updateBtn.textContent = 'Updating...';
+
+            try {
+                // Use the stored userId (not employee name)
+                const response = await fetch('http://localhost:8000/api/admin/updateLeaveBalance', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token,
+                        'Cookie': 'token=' + token
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        userId: currentEmployeeId, // Using the actual userId now
+                        el: el,
+                        cl: cl,
+                        sl: sl
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    showMessage('Leave balance updated successfully!', 'success');
+                    
+                    // Update display
+                    currentEL.textContent = el;
+                    currentCL.textContent = cl;
+                    currentSL.textContent = sl;
+                } else {
+                    showMessage(data.message || 'Failed to update leave balance', 'error');
+                }
+            } catch (error) {
+                console.error('Error updating balance:', error);
+                showMessage('Error connecting to server. Please try again.', 'error');
+            }
+
+            updateBtn.disabled = false;
+            updateBtn.textContent = 'Update Leave Balance';
+        });
+        
+        // Load employees when page loads
+        loadEmployees();
+    </script>
+</body>
+</html>

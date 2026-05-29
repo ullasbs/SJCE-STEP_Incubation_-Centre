@@ -1,0 +1,4 @@
+email,password,role
+admin@sjce.step,admin123,admin
+mentor1@sjce.step,mentorpass,mentor
+incubatee1@sjce.step,userpass,incubatee

@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Files</title>
+    <script src="../js/auth_guard.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+        }
+
+        header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .logo-img {
+            height: 45px;
+            width: auto;
+        }
+
+        .back-btn {
+            background-color: transparent;
+            color: white;
+            border: 1px solid white;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .back-btn:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        h1, h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+
+        .btn:hover {
+            background-color: #45a049;
+        }
+
+        .btn-secondary {
+            background-color: #757575;
+        }
+
+        .btn-secondary:hover {
+            background-color: #616161;
+        }
+
+        .form-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            display: none;
+        }
+
+        .form-container.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #555;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+
+        .form-group textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-input-wrapper input[type=file] {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .file-input-button {
+            display: block;
+            padding: 12px;
+            background: #f8f9fa;
+            border: 2px dashed #ddd;
+            border-radius: 4px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .file-input-button:hover {
+            background: #e9ecef;
+            border-color: #4CAF50;
+        }
+
+        .file-info {
+            margin-top: 10px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .table-container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+
+        .action-btn {
+            padding: 6px 12px;
+            margin-right: 5px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .download-btn {
+            background-color: #5c7a99;
+            color: white;
+        }
+
+        .delete-btn {
+            background-color: #c62828;
+            color: white;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .message.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .message.active {
+            display: block;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .category-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            background-color: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .file-size {
+            color: #666;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <img src="../../uploads/images.png" alt="TSMC Logo" class="logo-img">
+            <span>Manage Files</span>
+        </div>
+        <a href="manufacturer_dashboard.html" class="back-btn">← Back to Dashboard</a>
+    </header>
+
+    <div class="container">
+        <h1>File Storage Management</h1>
+
+        <div id="message" class="message"></div>
+
+        <button class="btn" onclick="showUploadForm()">+ Upload New File</button>
+
+        <!-- File Upload Form -->
+        <div id="uploadForm" class="form-container">
+            <h2>Upload New File</h2>
+            <form id="fileUploadForm" onsubmit="uploadFile(event)">
+                <div class="form-group">
+                    <label for="customerId">Customer *</label>
+                    <select id="customerId" required>
+                        <option value="">Select Customer</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="category">Category *</label>
+                    <select id="category" required>
+                        <option value="design">Design Files</option>
+                        <option value="documentation">Documentation</option>
+                        <option value="images">Images</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea id="description" placeholder="Enter file description"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="fileInput">Select File *</label>
+                    <div class="file-input-wrapper">
+                        <div class="file-input-button">
+                            <span>📁 Click to choose file or drag here</span>
+                        </div>
+                        <input type="file" id="fileInput" required onchange="updateFileInfo()">
+                    </div>
+                    <div class="file-info" id="fileInfo">No file selected (Max: 50MB)</div>
+                </div>
+
+                <div>
+                    <button type="submit" class="btn">Upload File</button>
+                    <button type="button" class="btn btn-secondary" onclick="hideForm()">Cancel</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Files Table -->
+        <div class="table-container">
+            <h2>All Files</h2>
+            <div id="loadingDiv" class="loading">Loading files...</div>
+            <div id="noDataDiv" class="no-data" style="display: none;">No files found.</div>
+            <table id="filesTable" style="display: none;">
+                <thead>
+                    <tr>
+                        <th>File Name</th>
+                        <th>Customer</th>
+                        <th>Category</th>
+                        <th>Size</th>
+                        <th>Upload Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="filesList"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="../js/auth_guard.js"></script>
+    <script>
+        const API_BASE_URL = 'http://localhost:8000/api';
+        let allFiles = [];
+        let customersCache = [];
+        let currentUserInfo = null;
+        let loggedInCustomerId = '';
+
+        function checkAuth() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                alert('Please login first');
+                window.location.href = '../login.html';
+                return false;
+            }
+            return true;
+        }
+
+        function getAuthHeaders() {
+            return {
+                'Authorization': 'Bearer ' + localStorage.getItem('token')
+            };
+        }
+
+        function showMessage(text, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = text;
+            messageDiv.className = 'message ' + type + ' active';
+            
+            setTimeout(function() {
+                messageDiv.className = 'message';
+            }, 5000);
+        }
+
+        function showUploadForm() {
+            document.getElementById('fileUploadForm').reset();
+            document.getElementById('fileInfo').textContent = 'No file selected (Max: 50MB)';
+            const customerSelect = document.getElementById('customerId');
+            customerSelect.disabled = false;
+            if (loggedInCustomerId) {
+                customerSelect.value = loggedInCustomerId;
+                customerSelect.disabled = true;
+            }
+            document.getElementById('uploadForm').classList.add('active');
+        }
+
+        function hideForm() {
+            document.getElementById('uploadForm').classList.remove('active');
+            document.getElementById('fileUploadForm').reset();
+        }
+
+        function updateFileInfo() {
+            const fileInput = document.getElementById('fileInput');
+            const fileInfo = document.getElementById('fileInfo');
+            
+            if (fileInput.files.length > 0) {
+                const file = fileInput.files[0];
+                const fileSize = formatFileSize(file.size);
+                fileInfo.textContent = file.name + ' (' + fileSize + ')';
+                
+                // Check file size (50MB limit)
+                if (file.size > 50 * 1024 * 1024) {
+                    alert('File size exceeds 50MB limit!');
+                    fileInput.value = '';
+                    fileInfo.textContent = 'No file selected (Max: 50MB)';
+                }
+            } else {
+                fileInfo.textContent = 'No file selected (Max: 50MB)';
+            }
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function normalizeText(value) {
+            return (value || '').trim().toLowerCase();
+        }
+
+        async function getCurrentUserInfo() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                return null;
+            }
+
+            try {
+                const response = await fetch('http://localhost:8000/users/verify-token', {
+                    method: 'GET',
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                const data = await response.json();
+
+                if (!response.ok || !data.success || !data.user) {
+                    showMessage('Session expired. Please login again.', 'error');
+                    return null;
+                }
+
+                return {
+                    role: data.user.role || localStorage.getItem('userRole') || '',
+                    email: data.user.email || '',
+                    name: localStorage.getItem('userName') || ''
+                };
+            } catch (error) {
+                showMessage('Unable to verify session. Please try again.', 'error');
+                return null;
+            }
+        }
+
+        function resolveCustomerForUser(customers, userInfo) {
+            if (!userInfo) {
+                return null;
+            }
+
+            const emailKey = normalizeText(userInfo.email);
+            if (emailKey) {
+                const emailMatch = customers.find(c => normalizeText(c.email) === emailKey);
+                if (emailMatch) {
+                    return emailMatch;
+                }
+            }
+
+            const nameKey = normalizeText(userInfo.name);
+            if (nameKey) {
+                return customers.find(c => normalizeText(c.customerName) === nameKey) || null;
+            }
+
+            return null;
+        }
+
+        async function loadCustomers() {
+            try {
+                const response = await fetch(API_BASE_URL + '/manufacturing/customers', {
+                    method: 'GET',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        ...getAuthHeaders() 
+                    }
+                });
+
+                const data = await response.json();
+
+                if (data.success && data.customers.length > 0) {
+                    customersCache = data.customers;
+                    const select = document.getElementById('customerId');
+                    select.innerHTML = '<option value="">Select Customer</option>';
+                    
+                    customersCache.forEach(function(customer) {
+                        const option = document.createElement('option');
+                        option.value = customer.id;
+                        option.textContent = customer.customerName;
+                        select.appendChild(option);
+                    });
+
+                    if (currentUserInfo && currentUserInfo.role === 'employee') {
+                        const matchedCustomer = resolveCustomerForUser(customersCache, currentUserInfo);
+                        if (matchedCustomer) {
+                            loggedInCustomerId = matchedCustomer.id;
+                            select.value = loggedInCustomerId;
+                            select.disabled = true;
+                        } else {
+                            loggedInCustomerId = '';
+                            showMessage('We could not match your login to a customer record. Please contact admin.', 'error');
+                        }
+                    } else {
+                        loggedInCustomerId = '';
+                        select.disabled = false;
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading customers:', error);
+            }
+        }
+
+        async function loadAllFiles() {
+            try {
+                const customersResponse = await fetch(API_BASE_URL + '/manufacturing/customers', {
+                    method: 'GET',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        ...getAuthHeaders() 
+                    }
+                });
+
+                const customersData = await customersResponse.json();
+                
+                if (!customersData.success || customersData.customers.length === 0) {
+                    document.getElementById('loadingDiv').style.display = 'none';
+                    document.getElementById('noDataDiv').style.display = 'block';
+                    return;
+                }
+
+                customersCache = customersData.customers;
+                let customersToLoad = customersCache;
+
+                if (currentUserInfo && currentUserInfo.role === 'employee') {
+                    const matchedCustomer = resolveCustomerForUser(customersCache, currentUserInfo);
+                    if (!matchedCustomer) {
+                        document.getElementById('loadingDiv').style.display = 'none';
+                        document.getElementById('filesTable').style.display = 'none';
+                        document.getElementById('noDataDiv').style.display = 'block';
+                        return;
+                    }
+                    loggedInCustomerId = matchedCustomer.id;
+                    customersToLoad = [matchedCustomer];
+                }
+
+                allFiles = [];
+                for (let customer of customersToLoad) {
+                    const filesResponse = await fetch(API_BASE_URL + '/manufacturing/files/' + customer.id, {
+                        method: 'GET',
+                        headers: { 
+                            'Content-Type': 'application/json',
+                            ...getAuthHeaders() 
+                        }
+                    });
+
+                    const filesData = await filesResponse.json();
+                    
+                    if (filesData.success && filesData.files.length > 0) {
+                        allFiles = allFiles.concat(filesData.files);
+                    }
+                }
+
+                document.getElementById('loadingDiv').style.display = 'none';
+
+                if (allFiles.length > 0) {
+                    displayFiles(allFiles);
+                    document.getElementById('filesTable').style.display = 'table';
+                    document.getElementById('noDataDiv').style.display = 'none';
+                } else {
+                    document.getElementById('filesTable').style.display = 'none';
+                    document.getElementById('noDataDiv').style.display = 'block';
+                }
+            } catch (error) {
+                document.getElementById('loadingDiv').style.display = 'none';
+                showMessage('Error loading files: ' + error.message, 'error');
+            }
+        }
+
+        function displayFiles(files) {
+            const tbody = document.getElementById('filesList');
+            tbody.innerHTML = '';
+
+            files.forEach(function(file) {
+                const tr = document.createElement('tr');
+                
+                const uploadDate = new Date(file.uploadedAt).toLocaleDateString();
+                const fileSize = formatFileSize(file.fileSize);
+                
+                tr.innerHTML = `
+                    <td>${file.originalName}</td>
+                    <td>${file.customerName}</td>
+                    <td><span class="category-badge">${file.category}</span></td>
+                    <td class="file-size">${fileSize}</td>
+                    <td>${uploadDate}</td>
+                    <td>
+                        <button class="action-btn download-btn" onclick="downloadFile('${file._id}', '${file.originalName}')">Download</button>
+                        <button class="action-btn delete-btn" onclick="deleteFile('${file._id}', '${file.originalName}')">Delete</button>
+                    </td>
+                `;
+                
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function uploadFile(event) {
+            event.preventDefault();
+
+            const fileInput = document.getElementById('fileInput');
+            
+            if (!fileInput.files.length) {
+                showMessage('Please select a file', 'error');
+                return;
+            }
+
+            const selectedCustomerId = document.getElementById('customerId').value;
+            if (!selectedCustomerId) {
+                showMessage('Please select a customer', 'error');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+            formData.append('customerId', selectedCustomerId);
+            formData.append('category', document.getElementById('category').value);
+            formData.append('description', document.getElementById('description').value);
+
+            try {
+                const response = await fetch(API_BASE_URL + '/manufacturing/files/upload', {
+                    method: 'POST',
+                    headers: getAuthHeaders(),
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showMessage('File uploaded successfully!', 'success');
+                    hideForm();
+                    loadAllFiles();
+                } else {
+                    showMessage('Error: ' + data.message, 'error');
+                }
+            } catch (error) {
+                showMessage('Error uploading file: ' + error.message, 'error');
+            }
+        }
+
+        async function downloadFile(fileId, fileName) {
+            try {
+                const response = await fetch(API_BASE_URL + '/manufacturing/files/download/' + fileId, {
+                    method: 'GET',
+                    headers: getAuthHeaders()
+                });
+
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = fileName;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                    showMessage('File downloaded successfully!', 'success');
+                } else {
+                    showMessage('Error downloading file', 'error');
+                }
+            } catch (error) {
+                showMessage('Error downloading file: ' + error.message, 'error');
+            }
+        }
+
+        async function deleteFile(fileId, fileName) {
+            if (!confirm('Are you sure you want to delete file: ' + fileName + '?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(API_BASE_URL + '/manufacturing/files/' + fileId, {
+                    method: 'DELETE',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        ...getAuthHeaders() 
+                    }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showMessage('File deleted successfully!', 'success');
+                    loadAllFiles();
+                } else {
+                    showMessage('Error: ' + data.message, 'error');
+                }
+            } catch (error) {
+                showMessage('Error deleting file: ' + error.message, 'error');
+            }
+        }
+
+        async function initializePage() {
+            currentUserInfo = await getCurrentUserInfo();
+            if (!currentUserInfo) {
+                return;
+            }
+
+            await loadCustomers();
+            await loadAllFiles();
+        }
+
+        if (checkAuth()) {
+            initializePage();
+        }
+    </script>
+</body>
+</html>

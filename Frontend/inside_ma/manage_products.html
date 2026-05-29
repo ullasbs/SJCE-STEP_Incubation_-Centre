@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Products</title>
+    <script src="../js/auth_guard.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+        }
+
+        header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .logo-img {
+            height: 45px;
+            width: auto;
+        }
+
+        .back-btn {
+            background-color: transparent;
+            color: white;
+            border: 1px solid white;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .back-btn:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+
+        .btn:hover {
+            background-color: #45a049;
+        }
+
+        .btn-secondary {
+            background-color: #757575;
+        }
+
+        .btn-secondary:hover {
+            background-color: #616161;
+        }
+
+        .form-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            display: none;
+        }
+
+        .form-container.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #555;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+
+        .table-container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+
+        .action-btn {
+            padding: 6px 12px;
+            margin-right: 5px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .view-btn {
+            background-color: #2196F3;
+            color: white;
+        }
+
+        .view-btn:hover {
+            background-color: #0b7dda;
+        }
+
+        .edit-btn {
+            background-color: #ff9800;
+            color: white;
+        }
+
+        .edit-btn:hover {
+            background-color: #e68900;
+        }
+
+        .delete-btn {
+            background-color: #c62828;
+            color: white;
+        }
+
+        .delete-btn:hover {
+            background-color: #da190b;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .message.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .message.active {
+            display: block;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-draft {
+            background-color: #ffc107;
+            color: #000;
+        }
+
+        .status-active {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .status-discontinued {
+            background-color: #c62828;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <img src="../../uploads/images.png" alt="TSMC Logo" class="logo-img">
+            <span>Manage Products</span>
+        </div>
+        <a href="manufacturer_dashboard.html" class="back-btn">← Back to Dashboard</a>
+    </header>
+
+    <div class="container">
+        <h1>Product Management</h1>
+
+        <div id="message" class="message"></div>
+
+        <button class="btn" onclick="showAddForm()">+ Add New Product</button>
+
+        <!-- Add/Edit Product Form -->
+        <div id="productForm" class="form-container">
+            <h2 id="formTitle">Add New Product</h2>
+            <form id="addEditForm" onsubmit="saveProduct(event)">
+                <input type="hidden" id="productId" value="">
+                
+                <div class="form-group">
+                    <label for="customerId">Customer *</label>
+                    <select id="customerId" required>
+                        <option value="">Select Customer</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="productName">Product Name *</label>
+                    <input type="text" id="productName" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea id="description"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="category">Category</label>
+                    <input type="text" id="category" placeholder="e.g. Electronics, Furniture, etc.">
+                </div>
+
+                <div class="form-group">
+                    <label for="specifications">Specifications</label>
+                    <textarea id="specifications" placeholder="Enter product specifications"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="quantity">Quantity</label>
+                    <input type="number" id="quantity" value="0" min="0">
+                </div>
+
+                <div class="form-group">
+                    <label for="status">Status *</label>
+                    <select id="status" required>
+                        <option value="draft">Draft</option>
+                        <option value="active" selected>Active</option>
+                        <option value="discontinued">Discontinued</option>
+                    </select>
+                </div>
+
+                <div>
+                    <button type="submit" class="btn">Save Product</button>
+                    <button type="button" class="btn btn-secondary" onclick="hideForm()">Cancel</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Products Table -->
+        <div class="table-container">
+            <h2>All Products</h2>
+            <div id="loadingDiv" class="loading">Loading products...</div>
+            <div id="noDataDiv" class="no-data" style="display: none;">No products found. Add your first product!</div>
+            <table id="productsTable" style="display: none;">
+                <thead>
+                    <tr>
+                        <th>Product Name</th>
+                        <th>Customer</th>
+                        <th>Category</th>
+                        <th>Quantity</th>
+                        <th>Status</th>
+                        <th>Date Added</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="productsList"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="../js/auth_guard.js"></script>
+    <script>
+        const API_BASE_URL = 'http://localhost:8000/api';
+        let allProducts = [];
+        let allCustomers = [];
+
+        function checkAuth() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                alert('Please login first');
+                window.location.href = '../login.html';
+                return false;
+            }
+            return true;
+        }
+
+        function getAuthHeaders() {
+            return {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + localStorage.getItem('token')
+            };
+        }
+
+        function showMessage(text, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = text;
+            messageDiv.className = 'message ' + type + ' active';
+            
+            setTimeout(function() {
+                messageDiv.className = 'message';
+            }, 5000);
+        }
+
+        function showAddForm() {
+            document.getElementById('formTitle').textContent = 'Add New Product';
+            document.getElementById('productId').value = '';
+            document.getElementById('addEditForm').reset();
+            document.getElementById('productForm').classList.add('active');
+        }
+
+        function hideForm() {
+            document.getElementById('productForm').classList.remove('active');
+            document.getElementById('addEditForm').reset();
+        }
+
+        // Load customers for dropdown
+        async function loadCustomers() {
+            try {
+                const response = await fetch(API_BASE_URL + '/manufacturing/customers', {
+                    method: 'GET',
+                    headers: getAuthHeaders()
+                });
+
+                const data = await response.json();
+
+                if (data.success && data.customers.length > 0) {
+                    allCustomers = data.customers;
+                    const select = document.getElementById('customerId');
+                    select.innerHTML = '<option value="">Select Customer</option>';
+                    
+                    data.customers.forEach(function(customer) {
+                        const option = document.createElement('option');
+                        option.value = customer.id;
+                        option.textContent = customer.customerName;
+                        select.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading customers:', error);
+            }
+        }
+
+        // Load all products
+        async function loadAllProducts() {
+            try {
+                // First get all customers
+                const customersResponse = await fetch(API_BASE_URL + '/manufacturing/customers', {
+                    method: 'GET',
+                    headers: getAuthHeaders()
+                });
+
+                const customersData = await customersResponse.json();
+                
+                if (!customersData.success || customersData.customers.length === 0) {
+                    document.getElementById('loadingDiv').style.display = 'none';
+                    document.getElementById('noDataDiv').style.display = 'block';
+                    return;
+                }
+
+                // Get products for each customer
+                allProducts = [];
+                for (let customer of customersData.customers) {
+                    const productsResponse = await fetch(API_BASE_URL + '/manufacturing/products/' + customer.id, {
+                        method: 'GET',
+                        headers: getAuthHeaders()
+                    });
+
+                    const productsData = await productsResponse.json();
+                    
+                    if (productsData.success && productsData.products.length > 0) {
+                        allProducts = allProducts.concat(productsData.products);
+                    }
+                }
+
+                document.getElementById('loadingDiv').style.display = 'none';
+
+                if (allProducts.length > 0) {
+                    displayProducts(allProducts);
+                    document.getElementById('productsTable').style.display = 'table';
+                    document.getElementById('noDataDiv').style.display = 'none';
+                } else {
+                    document.getElementById('productsTable').style.display = 'none';
+                    document.getElementById('noDataDiv').style.display = 'block';
+                }
+            } catch (error) {
+                document.getElementById('loadingDiv').style.display = 'none';
+                showMessage('Error loading products: ' + error.message, 'error');
+            }
+        }
+
+        function displayProducts(products) {
+            const tbody = document.getElementById('productsList');
+            tbody.innerHTML = '';
+
+            products.forEach(function(product) {
+                const tr = document.createElement('tr');
+                
+                const dateAdded = new Date(product.createdAt).toLocaleDateString();
+                const statusClass = 'status-' + product.status;
+                
+                tr.innerHTML = `
+                    <td>${product.productName}</td>
+                    <td>${product.customerName}</td>
+                    <td>${product.category || '-'}</td>
+                    <td>${product.quantity}</td>
+                    <td><span class="status-badge ${statusClass}">${product.status}</span></td>
+                    <td>${dateAdded}</td>
+                    <td>
+                        <button class="action-btn view-btn" onclick="viewProduct('${product._id}')">View</button>
+                        <button class="action-btn edit-btn" onclick="editProduct('${product._id}')">Edit</button>
+                        <button class="action-btn delete-btn" onclick="deleteProduct('${product._id}', '${product.productName}')">Delete</button>
+                    </td>
+                `;
+                
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function saveProduct(event) {
+            event.preventDefault();
+
+            const productId = document.getElementById('productId').value;
+            const productData = {
+                customerId: document.getElementById('customerId').value,
+                productName: document.getElementById('productName').value,
+                description: document.getElementById('description').value,
+                category: document.getElementById('category').value,
+                specifications: document.getElementById('specifications').value,
+                quantity: parseInt(document.getElementById('quantity').value),
+                status: document.getElementById('status').value
+            };
+
+            try {
+                let url = API_BASE_URL + '/manufacturing/products';
+                let method = 'POST';
+
+                if (productId) {
+                    url += '/' + productId;
+                    method = 'PUT';
+                }
+
+                const response = await fetch(url, {
+                    method: method,
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify(productData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showMessage('Product saved successfully!', 'success');
+                    hideForm();
+                    loadAllProducts();
+                } else {
+                    showMessage('Error: ' + data.message, 'error');
+                }
+            } catch (error) {
+                showMessage('Error saving product: ' + error.message, 'error');
+            }
+        }
+
+        function viewProduct(productId) {
+            const product = allProducts.find(p => p._id === productId);
+            if (product) {
+                let details = 'Product Details:\n\n';
+                details += 'Name: ' + product.productName + '\n';
+                details += 'Customer: ' + product.customerName + '\n';
+                details += 'Category: ' + (product.category || 'N/A') + '\n';
+                details += 'Description: ' + (product.description || 'N/A') + '\n';
+                details += 'Specifications: ' + (product.specifications || 'N/A') + '\n';
+                details += 'Quantity: ' + product.quantity + '\n';
+                details += 'Status: ' + product.status + '\n';
+                details += 'Added: ' + new Date(product.createdAt).toLocaleString();
+                
+                alert(details);
+            }
+        }
+
+        function editProduct(productId) {
+            const product = allProducts.find(p => p._id === productId);
+            if (product) {
+                document.getElementById('formTitle').textContent = 'Edit Product';
+                document.getElementById('productId').value = product._id;
+                document.getElementById('customerId').value = product.customerId;
+                document.getElementById('productName').value = product.productName;
+                document.getElementById('description').value = product.description || '';
+                document.getElementById('category').value = product.category || '';
+                document.getElementById('specifications').value = product.specifications || '';
+                document.getElementById('quantity').value = product.quantity;
+                document.getElementById('status').value = product.status;
+                document.getElementById('productForm').classList.add('active');
+            }
+        }
+
+        async function deleteProduct(productId, productName) {
+            if (!confirm('Are you sure you want to delete product: ' + productName + '?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(API_BASE_URL + '/manufacturing/products/' + productId, {
+                    method: 'DELETE',
+                    headers: getAuthHeaders()
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showMessage('Product deleted successfully!', 'success');
+                    loadAllProducts();
+                } else {
+                    showMessage('Error: ' + data.message, 'error');
+                }
+            } catch (error) {
+                showMessage('Error deleting product: ' + error.message, 'error');
+            }
+        }
+
+        if (checkAuth()) {
+            loadCustomers();
+            loadAllProducts();
+        }
+    </script>
+</body>
+</html>

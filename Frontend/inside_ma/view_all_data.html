@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View All Data</title>
+    <script src="../js/auth_guard.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+        }
+
+        header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .back-btn {
+            background-color: transparent;
+            color: white;
+            border: 1px solid white;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .back-btn:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        h1, h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+
+        .filter-container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .filter-group {
+            display: inline-block;
+            margin-right: 20px;
+        }
+
+        .filter-group label {
+            display: inline-block;
+            margin-right: 10px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .filter-group select {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            min-width: 200px;
+        }
+
+        .data-section {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .count-badge {
+            background-color: #4CAF50;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            font-size: 18px;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-active {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .status-pending {
+            background-color: #b8860b;
+            color: white;
+        }
+
+        .status-completed {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .status-in-progress {
+            background-color: #5c7a99;
+            color: white;
+        }
+
+        .priority-high {
+            background-color: #c62828;
+            color: white;
+        }
+
+        .priority-medium {
+            background-color: #8d6e63;
+            color: white;
+        }
+
+        .priority-low {
+            background-color: #558b2f;
+            color: white;
+        }
+
+        .price-cell {
+            color: #2e7d32;
+            font-weight: bold;
+        }
+
+        .action-btn {
+            padding: 6px 12px;
+            margin-right: 5px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .download-btn {
+            background-color: #5c7a99;
+            color: white;
+        }
+
+        .download-btn:hover {
+            background-color: #4a6278;
+        }
+
+        .delete-btn {
+            background-color: #c62828;
+            color: white;
+        }
+
+        .delete-btn:hover {
+            background-color: #b71c1c;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .summary-card-icon {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        .summary-card-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .summary-card-label {
+            font-size: 14px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">View All Data</div>
+        <a href="manufacturer_dashboard.html" class="back-btn">← Back to Dashboard</a>
+    </header>
+
+    <div class="container">
+        <h1>Manufacturing Data Overview</h1>
+
+        <!-- Summary Cards -->
+        <div class="summary-cards">
+            <div class="summary-card">
+                <div class="summary-card-icon">👥</div>
+                <div class="summary-card-number" id="totalCustomers">0</div>
+                <div class="summary-card-label">Total Customers</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-card-icon">📦</div>
+                <div class="summary-card-number" id="totalProducts">0</div>
+                <div class="summary-card-label">Total Products</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-card-icon">📋</div>
+                <div class="summary-card-number" id="totalRequirements">0</div>
+                <div class="summary-card-label">Requirements</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-card-icon">💰</div>
+                <div class="summary-card-number" id="totalEstimations">0</div>
+                <div class="summary-card-label">Estimations</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-card-icon">📁</div>
+                <div class="summary-card-number" id="totalFiles">0</div>
+                <div class="summary-card-label">Files</div>
+            </div>
+        </div>
+
+        <!-- Filter Section -->
+        <div class="filter-container">
+            <div class="filter-group">
+                <label for="customerFilter">Filter by Customer:</label>
+                <select id="customerFilter" onchange="filterData()">
+                    <option value="">All Customers</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Loading Indicator -->
+        <div id="loadingIndicator" class="loading">Loading all data...</div>
+
+        <!-- Customers Section -->
+        <div id="customersSection" class="data-section" style="display: none;">
+            <div class="section-header">
+                <div class="section-title">👥 Customers</div>
+                <div class="count-badge" id="customersCount">0</div>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Company</th>
+                            <th>Date Added</th>
+                        </tr>
+                    </thead>
+                    <tbody id="customersTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Products Section -->
+        <div id="productsSection" class="data-section" style="display: none;">
+            <div class="section-header">
+                <div class="section-title">📦 Products</div>
+                <div class="count-badge" id="productsCount">0</div>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Product Name</th>
+                            <th>Customer</th>
+                            <th>Category</th>
+                            <th>Quantity</th>
+                            <th>Status</th>
+                            <th>Date Added</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productsTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Requirements Section -->
+        <div id="requirementsSection" class="data-section" style="display: none;">
+            <div class="section-header">
+                <div class="section-title">📋 Requirements</div>
+                <div class="count-badge" id="requirementsCount">0</div>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Customer</th>
+                            <th>Deadline</th>
+                            <th>Date Added</th>
+                        </tr>
+                    </thead>
+                    <tbody id="requirementsTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Pricing Section -->
+        <div id="pricingSection" class="data-section" style="display: none;">
+            <div class="section-header">
+                <div class="section-title">💰 Pricing Estimations</div>
+                <div class="count-badge" id="pricingCount">0</div>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Product Name</th>
+                            <th>Customer</th>
+                            <th>Quantity</th>
+                            <th>Unit Price</th>
+                            <th>Final Estimate</th>
+                            <th>Valid Until</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pricingTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Files Section -->
+        <div id="filesSection" class="data-section" style="display: none;">
+            <div class="section-header">
+                <div class="section-title">📁 Files</div>
+                <div class="count-badge" id="filesCount">0</div>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>File Name</th>
+                            <th>Customer</th>
+                            <th>Category</th>
+                            <th>Size</th>
+                            <th>Upload Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="filesTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:8000/api';
+        let allData = {
+            customers: [],
+            products: [],
+            requirements: [],
+            estimations: [],
+            files: []
+        };
+
+        function checkAuth() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                alert('Please login first');
+                window.location.href = '../login.html';
+                return false;
+            }
+            return true;
+        }
+
+        function getAuthHeaders() {
+            return {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + localStorage.getItem('token')
+            };
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function sameId(left, right) {
+            return String(left || '') === String(right || '');
+        }
+
+        async function loadAllData() {
+            try {
+                allData = {
+                    customers: [],
+                    products: [],
+                    requirements: [],
+                    estimations: [],
+                    files: []
+                };
+
+                // Load customers first
+                const customersResponse = await fetch(API_BASE_URL + '/manufacturing/customers', {
+                    method: 'GET',
+                    headers: getAuthHeaders()
+                });
+
+                const customersData = await customersResponse.json();
+
+                if (customersData.success && customersData.customers.length > 0) {
+                    allData.customers = customersData.customers;
+                    
+                    // Populate customer filter
+                    const filter = document.getElementById('customerFilter');
+                    filter.innerHTML = '<option value="">All Customers</option>';
+                    customersData.customers.forEach(customer => {
+                        const option = document.createElement('option');
+                        option.value = customer.id;
+                        option.textContent = customer.customerName;
+                        filter.appendChild(option);
+                    });
+                    filter.removeEventListener('change', filterData);
+                    filter.addEventListener('change', filterData);
+
+                    // Load data for each customer
+                    for (let customer of customersData.customers) {
+                        // Load products
+                        const productsResponse = await fetch(API_BASE_URL + '/manufacturing/products/' + customer.id, {
+                            method: 'GET',
+                            headers: getAuthHeaders()
+                        });
+                        const productsData = await productsResponse.json();
+                        if (productsData.success && productsData.products) {
+                            allData.products = allData.products.concat(productsData.products);
+                        }
+
+                        // Load requirements
+                        const reqResponse = await fetch(API_BASE_URL + '/manufacturing/requirements/' + customer.id, {
+                            method: 'GET',
+                            headers: getAuthHeaders()
+                        });
+                        const reqData = await reqResponse.json();
+                        if (reqData.success && reqData.requirements) {
+                            allData.requirements = allData.requirements.concat(reqData.requirements);
+                        }
+
+                        // Load pricing
+                        const pricingResponse = await fetch(API_BASE_URL + '/manufacturing/pricing/' + customer.id, {
+                            method: 'GET',
+                            headers: getAuthHeaders()
+                        });
+                        const pricingData = await pricingResponse.json();
+                        if (pricingData.success && pricingData.estimations) {
+                            allData.estimations = allData.estimations.concat(pricingData.estimations);
+                        }
+
+                        // Load files
+                        const filesResponse = await fetch(API_BASE_URL + '/manufacturing/files/' + customer.id, {
+                            method: 'GET',
+                            headers: getAuthHeaders()
+                        });
+                        const filesData = await filesResponse.json();
+                        if (filesData.success && filesData.files) {
+                            allData.files = allData.files.concat(filesData.files);
+                        }
+                    }
+                }
+
+                document.getElementById('loadingIndicator').style.display = 'none';
+                updateSummaryCards();
+                displayAllData();
+
+            } catch (error) {
+                document.getElementById('loadingIndicator').style.display = 'none';
+                alert('Error loading data: ' + error.message);
+            }
+        }
+
+        function updateSummaryCards() {
+            document.getElementById('totalCustomers').textContent = allData.customers.length;
+            document.getElementById('totalProducts').textContent = allData.products.length;
+            document.getElementById('totalRequirements').textContent = allData.requirements.length;
+            document.getElementById('totalEstimations').textContent = allData.estimations.length;
+            document.getElementById('totalFiles').textContent = allData.files.length;
+        }
+
+        function filterData() {
+            const selectedCustomerId = document.getElementById('customerFilter').value;
+            displayAllData(selectedCustomerId);
+        }
+
+        function displayAllData(customerId = '') {
+            // Filter data if customer is selected
+            const filteredData = customerId ? {
+                customers: allData.customers.filter(c => sameId(c.id, customerId)),
+                products: allData.products.filter(p => sameId(p.customerId, customerId)),
+                requirements: allData.requirements.filter(r => sameId(r.customerId, customerId)),
+                estimations: allData.estimations.filter(e => sameId(e.customerId, customerId)),
+                files: allData.files.filter(f => sameId(f.customerId, customerId))
+            } : allData;
+
+            // Display Customers
+            displayCustomers(filteredData.customers);
+            displayProducts(filteredData.products);
+            displayRequirements(filteredData.requirements);
+            displayPricing(filteredData.estimations);
+            displayFiles(filteredData.files);
+        }
+
+        function displayCustomers(customers) {
+            const section = document.getElementById('customersSection');
+            const tbody = document.getElementById('customersTableBody');
+            const count = document.getElementById('customersCount');
+
+            count.textContent = customers.length;
+
+            if (customers.length > 0) {
+                section.style.display = 'block';
+                tbody.innerHTML = '';
+                customers.forEach(customer => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${customer.customerName}</td>
+                        <td>${customer.email}</td>
+                        <td>${customer.phone}</td>
+                        <td>${customer.company || '-'}</td>
+                        <td>${new Date(customer.createdAt).toLocaleDateString()}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } else {
+                section.style.display = 'none';
+            }
+        }
+
+        function displayProducts(products) {
+            const section = document.getElementById('productsSection');
+            const tbody = document.getElementById('productsTableBody');
+            const count = document.getElementById('productsCount');
+
+            count.textContent = products.length;
+
+            if (products.length > 0) {
+                section.style.display = 'block';
+                tbody.innerHTML = '';
+                products.forEach(product => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${product.productName}</td>
+                        <td>${product.customerName}</td>
+                        <td>${product.category || '-'}</td>
+                        <td>${product.quantity}</td>
+                        <td><span class="status-badge status-${product.status}">${product.status}</span></td>
+                        <td>${new Date(product.createdAt).toLocaleDateString()}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } else {
+                section.style.display = 'none';
+            }
+        }
+
+        function displayRequirements(requirements) {
+            const section = document.getElementById('requirementsSection');
+            const tbody = document.getElementById('requirementsTableBody');
+            const count = document.getElementById('requirementsCount');
+
+            count.textContent = requirements.length;
+
+            if (requirements.length > 0) {
+                section.style.display = 'block';
+                tbody.innerHTML = '';
+                requirements.forEach(req => {
+                    const tr = document.createElement('tr');
+                    const deadline = req.deadline ? new Date(req.deadline).toLocaleDateString() : '-';
+                    tr.innerHTML = `
+                        <td>${req.requirementTitle}</td>
+                        <td>${req.customerName}</td>
+                        <td>${deadline}</td>
+                        <td>${new Date(req.createdAt).toLocaleDateString()}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } else {
+                section.style.display = 'none';
+            }
+        }
+
+        function displayPricing(estimations) {
+            const section = document.getElementById('pricingSection');
+            const tbody = document.getElementById('pricingTableBody');
+            const count = document.getElementById('pricingCount');
+
+            count.textContent = estimations.length;
+
+            if (estimations.length > 0) {
+                section.style.display = 'block';
+                tbody.innerHTML = '';
+                estimations.forEach(est => {
+                    const tr = document.createElement('tr');
+                    const validUntil = est.validUntil ? new Date(est.validUntil).toLocaleDateString() : '-';
+                    tr.innerHTML = `
+                        <td>${est.productName}</td>
+                        <td>${est.customerName}</td>
+                        <td>${est.quantity}</td>
+                        <td class="price-cell">$${est.unitPrice.toFixed(2)}</td>
+                        <td class="price-cell">$${est.finalEstimate.toFixed(2)}</td>
+                        <td>${validUntil}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } else {
+                section.style.display = 'none';
+            }
+        }
+
+        function displayFiles(files) {
+            const section = document.getElementById('filesSection');
+            const tbody = document.getElementById('filesTableBody');
+            const count = document.getElementById('filesCount');
+
+            count.textContent = files.length;
+
+            if (files.length > 0) {
+                section.style.display = 'block';
+                tbody.innerHTML = '';
+                files.forEach(file => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${file.originalName}</td>
+                        <td>${file.customerName}</td>
+                        <td>${file.category}</td>
+                        <td>${formatFileSize(file.fileSize)}</td>
+                        <td>${new Date(file.uploadedAt).toLocaleDateString()}</td>
+                        <td>
+                            <button class="action-btn download-btn" onclick="downloadFile('${file._id}', '${file.originalName}')">Download</button>
+                            <button class="action-btn delete-btn" onclick="deleteFile('${file._id}', '${file.originalName}')">Delete</button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } else {
+                section.style.display = 'none';
+            }
+        }
+
+        async function downloadFile(fileId, fileName) {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(API_BASE_URL + '/manufacturing/files/download/' + fileId, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': 'Bearer ' + token
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error('Download failed');
+                }
+
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = fileName;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+            } catch (error) {
+                alert('Error downloading file: ' + error.message);
+            }
+        }
+
+        async function deleteFile(fileId, fileName) {
+            if (!confirm(`Are you sure you want to delete "${fileName}"?`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(API_BASE_URL + '/manufacturing/files/' + fileId, {
+                    method: 'DELETE',
+                    headers: getAuthHeaders()
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    alert('File deleted successfully!');
+                    // Reload all data
+                    allData.files = [];
+                    allData.products = [];
+                    allData.requirements = [];
+                    allData.estimations = [];
+                    document.getElementById('loadingIndicator').style.display = 'block';
+                    await loadAllData();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (error) {
+                alert('Error deleting file: ' + error.message);
+            }
+        }
+
+        if (checkAuth()) {
+            loadAllData();
+        }
+    </script>
+</body>
+</html>

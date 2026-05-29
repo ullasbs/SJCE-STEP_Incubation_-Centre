@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SJCE Incubation Center - View All Data</title>
+  <script src="../js/auth_guard.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* CSS Reset and Base Styles */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary-color: #1a1a1a;
+      --secondary-color: #ffffff;
+      --accent-color: #e63946;
+      --text-color: #333333;
+      --light-gray: #f5f5f5;
+      --border-color: #e0e0e0;
+      --spacing-xs: 8px;
+      --spacing-sm: 16px;
+      --spacing-md: 24px;
+      --spacing-lg: 32px;
+      --spacing-xl: 48px;
+      --border-radius: 8px;
+      --font-family: 'Inter', sans-serif;
+      --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      --transition: all 0.3s ease;
+    }
+
+    body {
+      font-family: var(--font-family);
+      color: var(--text-color);
+      line-height: 1.6;
+      background-color: var(--light-gray);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 var(--spacing-md);
+    }
+
+    /* Header Styles */
+    header {
+      background-color: var(--primary-color);
+      color: var(--secondary-color);
+      padding: var(--spacing-sm) 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-sm);
+    }
+
+    .logo {
+      height: 50px;
+      width: auto;
+    }
+
+    .header-title h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 0;
+    }
+
+    .header-title p {
+      font-size: 0.9rem;
+      opacity: 0.9;
+      margin-bottom: 0;
+    }
+
+    nav ul {
+      display: flex;
+      list-style: none;
+      gap: var(--spacing-md);
+    }
+
+    nav a {
+      color: var(--secondary-color);
+      text-decoration: none;
+      font-weight: 500;
+      transition: var(--transition);
+      padding: var(--spacing-xs) 0;
+      position: relative;
+    }
+
+    nav a:hover {
+      color: var(--accent-color);
+    }
+
+    /* Main Content Styles */
+    main {
+      flex: 1;
+      padding: var(--spacing-xl) 0;
+    }
+
+    .page-header {
+      text-align: center;
+      margin-bottom: var(--spacing-xl);
+    }
+
+    .page-header h2 {
+      font-size: 2.5rem;
+      color: var(--primary-color);
+      margin-bottom: var(--spacing-sm);
+    }
+
+    .page-header p {
+      font-size: 1.1rem;
+      color: var(--text-color);
+      opacity: 0.8;
+    }
+
+    /* Control Bar */
+    .control-bar {
+      background: var(--secondary-color);
+      padding: var(--spacing-md);
+      border-radius: var(--border-radius);
+      margin-bottom: var(--spacing-lg);
+      box-shadow: var(--box-shadow);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--spacing-sm);
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 250px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 10px 16px;
+      border: 2px solid var(--border-color);
+      border-radius: var(--border-radius);
+      font-size: 1rem;
+      transition: var(--transition);
+    }
+
+    .search-box input:focus {
+      outline: none;
+      border-color: var(--accent-color);
+    }
+
+    .filter-buttons {
+      display: flex;
+      gap: var(--spacing-xs);
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: 10px 20px;
+      border: 2px solid var(--border-color);
+      background: var(--secondary-color);
+      color: var(--text-color);
+      border-radius: var(--border-radius);
+      cursor: pointer;
+      font-weight: 500;
+      transition: var(--transition);
+    }
+
+    .filter-btn:hover {
+      border-color: var(--accent-color);
+      transform: translateY(-2px);
+    }
+
+    .filter-btn.active {
+      background: var(--accent-color);
+      color: var(--secondary-color);
+      border-color: var(--accent-color);
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: var(--spacing-sm);
+    }
+
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: var(--border-radius);
+      cursor: pointer;
+      font-weight: 600;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: var(--accent-color);
+      color: var(--secondary-color);
+    }
+
+    .btn-primary:hover {
+      background: #c1121f;
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: var(--primary-color);
+      color: var(--secondary-color);
+    }
+
+    .btn-secondary:hover {
+      background: #333;
+      transform: translateY(-2px);
+    }
+
+    /* A4 View Modal */
+    .a4-modal-overlay { display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.7); z-index:2000; align-items:center; justify-content:center; padding:20px; }
+    .a4-modal-overlay.active { display:flex; }
+    .a4-container { background:#fff; width:210mm; max-width:95%; height:90vh; overflow-y:auto; box-shadow:0 10px 50px rgba(0,0,0,0.5); position:relative; padding:20mm; }
+    .a4-close-btn { position:sticky; top:0; right:0; float:right; background:#e74c3c; color:#fff; border:none; border-radius:50%; width:40px; height:40px; font-size:1.5rem; cursor:pointer; z-index:10; margin-bottom:10px; }
+    .a4-close-btn:hover { background:#c0392b; }
+    .a4-content { font-family:'Times New Roman', serif; color:#000; line-height:1.6; }
+    .a4-content h2 { text-align:center; margin-bottom:20px; color:#2c3e50; border-bottom:2px solid #2c3e50; padding-bottom:10px; }
+    .a4-content .field { margin-bottom:15px; }
+    .a4-content .field-label { font-weight:bold; color:#2c3e50; display:inline-block; min-width:150px; }
+    .a4-content .field-value { margin-left:10px; }
+    .a4-content .requirements-section { margin-top:30px; border-top:2px solid #ddd; padding-top:20px; }
+    .a4-content .requirement-item { background:#f8f9fa; padding:15px; margin-bottom:15px; border-left:4px solid #3498db; }
+    .a4-content .requirement-header { font-weight:bold; color:#2c3e50; margin-bottom:8px; }
+    .a4-content .requirement-text { white-space:pre-wrap; line-height:1.8; }
+
+    /* Data Sections */
+    .data-section {
+      background: var(--secondary-color);
+      border-radius: var(--border-radius);
+      padding: var(--spacing-lg);
+      margin-bottom: var(--spacing-lg);
+      box-shadow: var(--box-shadow);
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--spacing-md);
+      padding-bottom: var(--spacing-sm);
+      border-bottom: 2px solid var(--border-color);
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--primary-color);
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-sm);
+    }
+
+    .section-badge {
+      background: var(--accent-color);
+      color: var(--secondary-color);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: var(--spacing-xl) 0;
+      color: #999;
+    }
+
+    .empty-state svg {
+      width: 64px;
+      height: 64px;
+      margin-bottom: var(--spacing-sm);
+      opacity: 0.3;
+    }
+
+    /* Data Table */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: var(--spacing-sm);
+    }
+
+    .data-table th {
+      background: var(--light-gray);
+      padding: 12px;
+      text-align: left;
+      font-weight: 600;
+      color: var(--primary-color);
+      border-bottom: 2px solid var(--border-color);
+    }
+
+    .data-table td {
+      padding: 12px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .data-table tr:hover {
+      background: var(--light-gray);
+    }
+
+    /* Truncated text cells */
+    .truncated-cell {
+      max-width: 100px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+      position: relative;
+      color: var(--primary-color);
+      transition: var(--transition);
+    }
+
+    .truncated-cell:hover {
+      color: var(--accent-color);
+      text-decoration: underline;
+    }
+
+    .truncated-cell::after {
+      content: ' 📄';
+      font-size: 0.8rem;
+      opacity: 0.5;
+    }
+
+    /* Modal for expanded content */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: var(--secondary-color);
+      border-radius: var(--border-radius);
+      padding: var(--spacing-lg);
+      max-width: 600px;
+      max-height: 80vh;
+      overflow-y: auto;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+      position: relative;
+      animation: modalSlideIn 0.3s ease;
+    }
+
+    @keyframes modalSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--spacing-md);
+      padding-bottom: var(--spacing-sm);
+      border-bottom: 2px solid var(--border-color);
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      color: var(--primary-color);
+      font-size: 1.3rem;
+    }
+
+    .modal-close {
+      background: var(--accent-color);
+      color: var(--secondary-color);
+      border: none;
+      border-radius: 50%;
+      width: 32px;
+      height: 32px;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+    }
+
+    .modal-close:hover {
+      background: #c1121f;
+      transform: rotate(90deg);
+    }
+
+    .modal-body {
+      color: var(--text-color);
+      line-height: 1.8;
+      word-wrap: break-word;
+      white-space: pre-wrap;
+    }
+
+    /* Data Cards (Mobile-friendly alternative) */
+    .data-cards {
+      display: none;
+    }
+
+    .data-card {
+      background: var(--light-gray);
+      border-radius: var(--border-radius);
+      padding: var(--spacing-md);
+      margin-bottom: var(--spacing-sm);
+      border: 1px solid var(--border-color);
+    }
+
+    .data-card-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .data-card-row:last-child {
+      border-bottom: none;
+    }
+
+    .data-card-label {
+      font-weight: 600;
+      color: var(--primary-color);
+    }
+
+    .data-card-value {
+      color: var(--text-color);
+      text-align: right;
+      max-width: 60%;
+      word-wrap: break-word;
+    }
+
+    .data-card-value .truncated-cell {
+      max-width: 100%;
+      display: block;
+    }
+
+    /* Progress Bar */
+    .progress-container {
+      width: 100%;
+      max-width: 150px;
+      background: #f0f0f0;
+      border-radius: 6px;
+      height: 8px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      transition: width 0.3s ease;
+      border-radius: 6px;
+    }
+
+    .progress-low { background: #e74c3c; }
+    .progress-medium { background: #f39c12; }
+    .progress-high { background: #2ecc71; }
+
+    /* Stats Cards */
+    .stats-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: var(--spacing-md);
+      margin-bottom: var(--spacing-xl);
+    }
+
+    .stat-card {
+      background: var(--secondary-color);
+      border-radius: var(--border-radius);
+      padding: var(--spacing-md);
+      box-shadow: var(--box-shadow);
+      text-align: center;
+      transition: var(--transition);
+    }
+
+    .stat-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    }
+
+    .stat-value {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--accent-color);
+      margin-bottom: var(--spacing-xs);
+    }
+
+    .stat-label {
+      font-size: 0.9rem;
+      color: var(--text-color);
+      font-weight: 500;
+    }
+
+    /* Footer Styles */
+    footer {
+      background-color: var(--secondary-color);
+      padding: var(--spacing-lg) 0;
+      border-top: 1px solid var(--border-color);
+      margin-top: auto;
+    }
+
+    .footer-content {
+      text-align: center;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .header-content {
+        flex-direction: column;
+        gap: var(--spacing-sm);
+      }
+
+      .page-header h2 {
+        font-size: 2rem;
+      }
+
+      .control-bar {
+        flex-direction: column;
+      }
+
+      .search-box {
+        width: 100%;
+      }
+
+      .data-table {
+        display: none;
+      }
+
+      .data-cards {
+        display: block;
+      }
+
+      .stats-container {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .stats-container {
+        grid-template-columns: 1fr;
+      }
+
+      .filter-buttons {
+        width: 100%;
+      }
+
+      .filter-btn {
+        flex: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <div class="container">
+      <div class="header-content">
+        <div class="logo-container">
+          <img src="https://www.sjcestep.in/images/home/step-logo-updated.png" alt="SJCE Incubation Center Logo" class="logo">
+          <div class="header-title">
+            <h1>SJCE Incubation Center</h1>
+            <p>View All Manufacturing Data</p>
+          </div>
+        </div>
+        <nav>
+          <ul>
+            <li><a href="../index.html">Home</a></li>
+            <li><a href="../manufa.html">Manufacturing</a></li>
+            <li><a href="../index.html">Dashboard</a></li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main>
+    <div class="container">
+      <div class="page-header">
+        <h2>All Manufacturing Data</h2>
+        <p>Comprehensive view of all product data across modules</p>
+      </div>
+
+      <!-- Statistics -->
+      <div class="stats-container">
+        <div class="stat-card">
+          <div class="stat-value" id="totalRecords">0</div>
+          <div class="stat-label">Total Records</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="productSummaryCount">0</div>
+          <div class="stat-label">Product Summaries</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="productDetailsCount">0</div>
+          <div class="stat-label">Product Details</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="pricingEstimationCount">0</div>
+          <div class="stat-label">Pricing Estimations</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="fileStorageCount">0</div>
+          <div class="stat-label">File Storage</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="customerRequirementsCount">0</div>
+          <div class="stat-label">Customer Requirements</div>
+        </div>
+      </div>
+
+      <!-- Control Bar -->
+      <div class="control-bar">
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="Search by product name, description, or features...">
+        </div>
+        <div class="filter-buttons">
+          <button class="filter-btn active" data-filter="all">All Data</button>
+          <button class="filter-btn" data-filter="product-summary">Product Summary</button>
+          <button class="filter-btn" data-filter="product-details">Product Details</button>
+          <button class="filter-btn" data-filter="pricing">Pricing</button>
+          <button class="filter-btn" data-filter="files">Files</button>
+          <button class="filter-btn" data-filter="customer-requirements">Customer Requirements</button>
+        </div>
+        <div class="action-buttons">
+          <button class="btn btn-primary" onclick="exportData()">
+            <span>📊</span> Export Data
+          </button>
+          <button class="btn btn-secondary" onclick="clearAllData()">
+            <span>🗑️</span> Clear All
+          </button>
+        </div>
+      </div>
+
+      <!-- Data Sections -->
+      <div id="dataSections"></div>
+
+      <!-- Modal for expanded content -->
+      <div id="contentModal" class="modal-overlay">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h3 id="modalTitle">Content</h3>
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+          </div>
+          <div class="modal-body" id="modalBody"></div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-content">
+        <p>&copy; 2025 SJCE Incubation Center. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- A4 View Modal -->
+  <div id="a4Modal" class="a4-modal-overlay" onclick="if(event.target === this) closeA4View()">
+    <div class="a4-container">
+      <button class="a4-close-btn" onclick="closeA4View()">×</button>
+      <div id="a4Content" class="a4-content"></div>
+    </div>
+  </div>
+
+  <script>
+    // Storage keys for all modules
+    const STORAGE_KEYS = {
+      productSummary: 'product_summary_store_v1',
+      productDetails: 'product_details_store_v1',
+      pricingEstimation: 'pricing_estimation_store_v1',
+      fileStorage: 'file_storage_store_v1',
+      customerRequirements: 'customer_requirements_store_v1'
+    };
+
+    let allData = [];
+    let filteredData = [];
+    let currentFilter = 'all';
+
+    // Load all data from localStorage
+    function loadAllData() {
+      allData = [];
+      
+      // Load from each storage key
+      try {
+        // Product Summary
+        const psRaw = localStorage.getItem(STORAGE_KEYS.productSummary);
+        if (psRaw) {
+          const psData = JSON.parse(psRaw);
+          allData = allData.concat(psData);
+        }
+
+        // Product Details
+        const pdRaw = localStorage.getItem(STORAGE_KEYS.productDetails);
+        if (pdRaw) {
+          const pdData = JSON.parse(pdRaw);
+          allData = allData.concat(pdData);
+        }
+
+        // Pricing Estimation
+        const peRaw = localStorage.getItem(STORAGE_KEYS.pricingEstimation);
+        if (peRaw) {
+          const peData = JSON.parse(peRaw);
+          allData = allData.concat(peData);
+        }
+
+        // File Storage
+        const fsRaw = localStorage.getItem(STORAGE_KEYS.fileStorage);
+        if (fsRaw) {
+          const fsData = JSON.parse(fsRaw);
+          allData = allData.concat(fsData);
+        }
+
+        // Customer Requirements
+        const crRaw = localStorage.getItem(STORAGE_KEYS.customerRequirements);
+        if (crRaw) {
+          const crData = JSON.parse(crRaw);
+          allData = allData.concat(crData);
+        }
+      } catch (e) {
+        console.warn('Error loading data:', e);
+      }
+
+      filteredData = [...allData];
+      updateStats();
+      renderData();
+    }
+
+    // Identify which page the data came from based on its source property
+    function identifySource(item) {
+      // Use the source property if it exists
+      if (item.source) return item.source;
+      
+      // Fallback to type property
+      if (item.type) return item.type;
+      
+      // Last resort - try to guess from properties
+      if (item.customerName && item.requirements) return 'Customer Requirements';
+      if (item.fileName) return 'File Storage';
+      if (item.price || item.cost) return 'Pricing Estimation';
+      if (item.specifications) return 'Product Details';
+      return 'Product Summary';
+    }
+
+    // Update statistics
+    function updateStats() {
+      const sources = {
+        'Product Summary': 0,
+        'Product Details': 0,
+        'Pricing Estimation': 0,
+        'File Storage': 0,
+        'Customer Requirements': 0
+      };
+
+      allData.forEach(item => {
+        const source = identifySource(item);
+        sources[source]++;
+      });
+
+      document.getElementById('totalRecords').textContent = allData.length;
+      document.getElementById('productSummaryCount').textContent = sources['Product Summary'];
+      document.getElementById('productDetailsCount').textContent = sources['Product Details'];
+      document.getElementById('pricingEstimationCount').textContent = sources['Pricing Estimation'];
+      document.getElementById('fileStorageCount').textContent = sources['File Storage'];
+      document.getElementById('customerRequirementsCount').textContent = sources['Customer Requirements'];
+    }
+
+    // Render data sections
+    function renderData() {
+      const container = document.getElementById('dataSections');
+      
+      if (filteredData.length === 0) {
+        container.innerHTML = `
+          <div class="data-section">
+            <div class="empty-state">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              <h3>No data found</h3>
+              <p>Start by adding data in the product modules</p>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // Group data by Project Name first, then by source
+      const groupedByProject = {};
+      filteredData.forEach(item => {
+        const projectName = item.projectName || 'Unnamed Project';
+        const source = identifySource(item);
+        
+        if (!groupedByProject[projectName]) {
+          groupedByProject[projectName] = {};
+        }
+        if (!groupedByProject[projectName][source]) {
+          groupedByProject[projectName][source] = [];
+        }
+        groupedByProject[projectName][source].push(item);
+      });
+
+      let html = '';
+      
+      // Render each project
+      Object.keys(groupedByProject).sort().forEach(projectName => {
+        const projectData = groupedByProject[projectName];
+        const totalItems = Object.values(projectData).reduce((sum, items) => sum + items.length, 0);
+        
+        html += `
+          <div class="data-section" style="border-left: 4px solid #3498db; margin-bottom: 2rem;">
+            <div class="section-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 1rem 1.5rem; border-radius: 8px 8px 0 0;">
+              <div class="section-title" style="color: white; font-size: 1.3rem;">
+                📁 Project: ${escapeHtml(projectName)}
+                <span class="section-badge" style="background: rgba(255,255,255,0.3); color: white;">${totalItems} items</span>
+              </div>
+            </div>
+        `;
+        
+        // Render each source within the project
+        Object.keys(projectData).forEach(source => {
+          const items = projectData[source];
+          html += `
+            <div style="padding: 1rem; background: #f8f9fa; margin: 0.5rem; border-radius: 6px; border-left: 3px solid #e63946;">
+              <div style="font-weight: 600; color: #2c3e50; margin-bottom: 0.8rem; font-size: 1.1rem;">
+                ${source}
+                <span style="background: #e63946; color: white; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.85rem; margin-left: 0.5rem;">${items.length}</span>
+              </div>
+              ${renderTable(items, source)}
+            </div>
+          `;
+        });
+        
+        html += '</div>';
+      });
+
+      container.innerHTML = html;
+    }
+
+    // Render table view
+    function renderTable(items, source) {
+      if (items.length === 0) return '';
+
+      let html = '<table class="data-table"><thead><tr>';
+      
+      // Dynamic headers based on data - filter out internal fields
+      const sampleItem = items[0];
+      const headers = Object.keys(sampleItem).filter(key => 
+        key !== 'source' && key !== 'id' && key !== 'timestamp' && key !== 'type'
+      );
+
+      headers.forEach(header => {
+        html += `<th>${formatHeader(header)}</th>`;
+      });
+      html += '<th>Actions</th></tr></thead><tbody>';
+
+      items.forEach(item => {
+        html += '<tr>';
+        headers.forEach(header => {
+          html += `<td>${formatValue(header, item[header])}</td>`;
+        });
+        html += `
+          <td style="white-space: nowrap;">
+            <button onclick="viewItem(${item.id})" class="btn btn-primary" style="padding: 6px 12px; font-size: 0.9rem;">View</button>
+            <button onclick="deleteItem(${item.id})" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.9rem; margin-left: 4px;">Delete</button>
+          </td>
+        `;
+        html += '</tr>';
+      });
+
+      html += '</tbody></table>';
+      return html;
+    }
+
+    // Render card view (mobile)
+    function renderCards(items, source) {
+      if (items.length === 0) return '';
+
+      let html = '<div class="data-cards">';
+      
+      items.forEach(item => {
+        html += '<div class="data-card">';
+        Object.keys(item).forEach(key => {
+          if (key !== 'source' && key !== 'id' && key !== 'timestamp' && key !== 'type') {
+            const displayValue = formatValue(key, item[key]);
+            html += `
+              <div class="data-card-row">
+                <span class="data-card-label">${formatHeader(key)}:</span>
+                <span class="data-card-value">${displayValue}</span>
+              </div>
+            `;
+          }
+        });
+        html += `
+          <div class="data-card-row" style="margin-top: 12px; border-top: 2px solid var(--border-color); padding-top: 12px; display: flex; gap: 8px; justify-content: center;">
+            <button onclick="viewItem(${item.id})" class="btn btn-primary" style="padding: 8px 16px; font-size: 0.9rem;">View</button>
+            <button onclick="deleteItem(${item.id})" class="btn btn-secondary" style="padding: 8px 16px; font-size: 0.9rem;">Delete</button>
+          </div>
+        `;
+        html += '</div>';
+      });
+
+      html += '</div>';
+      return html;
+    }
+
+    // Format header text
+    function formatHeader(text) {
+      return text
+        .replace(/([A-Z])/g, ' $1')
+        .replace(/^./, str => str.toUpperCase())
+        .trim();
+    }
+
+    // Format value based on type
+    function formatValue(key, value) {
+      if (value === null || value === undefined || value === '') return '-';
+      
+      if (key === 'completion') {
+        const percent = parseInt(value) || 0;
+        const progressClass = percent < 30 ? 'progress-low' : percent < 70 ? 'progress-medium' : 'progress-high';
+        return `
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <div class="progress-container" style="max-width: 100px;">
+              <div class="progress-bar ${progressClass}" style="width: ${percent}%"></div>
+            </div>
+            <span>${percent}%</span>
+          </div>
+        `;
+      }
+
+      if (key === 'description' || key === 'features' || key === 'requirements') {
+        // Handle requirements array for Customer Requirements
+        if (key === 'requirements' && Array.isArray(value)) {
+          const reqCount = value.length;
+          const users = [...new Set(value.map(r => r.user))].join(', ');
+          const summary = `${reqCount} req by: ${users}`;
+          const fullText = value.map(r => `[${r.user}]: ${r.text}`).join('\\n\\n');
+          return `<span class="truncated-cell" onclick="showFullContent('Requirements', \`${escapeHtml(fullText)}\`)" title="Click to view all requirements">${escapeHtml(summary)}</span>`;
+        }
+        
+        // Handle string values
+        if (typeof value === 'string' && value.length > 15) {
+          const truncated = value.substring(0, 15);
+          const fullText = escapeHtml(value);
+          const displayText = escapeHtml(truncated);
+          return `<span class="truncated-cell" onclick="showFullContent('${key}', \`${fullText}\`)" title="Click to view full content">${displayText}...</span>`;
+        }
+        return value;
+      }
+
+      if (key === 'fileName' || key === 'file') {
+        if (!value || value === '') return '<span style="color: #999;">No file attached</span>';
+        return `<span style="color: var(--accent-color); font-weight: 500;">📎 ${value}</span>`;
+      }
+
+      if (key === 'fileSize') {
+        if (!value || value === 0) return '-';
+        return formatFileSize(value);
+      }
+
+      if (key === 'dateAdded' || key === 'timestamp') {
+        return `<span style="font-size: 0.9rem;">${value}</span>`;
+      }
+
+      if (typeof value === 'string' && value.length > 50) {
+        return `<span title="${escapeHtml(value)}">${value.substring(0, 50)}...</span>`;
+      }
+
+      return value;
+    }
+    
+    // Format file size
+    function formatFileSize(bytes) {
+      if (!bytes || bytes === 0) return '0 Bytes';
+      const k = 1024;
+      const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+
+    // Escape HTML to prevent XSS
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // Search functionality
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      const searchTerm = e.target.value.toLowerCase();
+      
+      if (searchTerm === '') {
+        filteredData = [...allData];
+      } else {
+        filteredData = allData.filter(item => {
+          return Object.values(item).some(value => {
+            if (value === null || value === undefined) return false;
+            return value.toString().toLowerCase().includes(searchTerm);
+          });
+        });
+      }
+      
+      renderData();
+    });
+
+    // Filter functionality
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        e.target.classList.add('active');
+        
+        const filter = e.target.dataset.filter;
+        currentFilter = filter;
+        
+        if (filter === 'all') {
+          filteredData = [...allData];
+        } else {
+          const sourceMap = {
+            'product-summary': 'Product Summary',
+            'product-details': 'Product Details',
+            'pricing': 'Pricing Estimation',
+            'files': 'File Storage',
+            'customer-requirements': 'Customer Requirements'
+          };
+          const sourceName = sourceMap[filter];
+          filteredData = allData.filter(item => identifySource(item) === sourceName);
+        }
+        
+        renderData();
+      });
+    });
+
+    // View item details
+    function viewItem(id) {
+      const item = allData.find(i => i.id === id);
+      if (!item) return;
+      
+      // Create a formatted details view
+      let details = 'Item Details:\n\n';
+      details += '═══════════════════════════════\n\n';
+      
+      // Special handling for Customer Requirements with multiple users
+      if (item.source === 'Customer Requirements' && item.requirements && Array.isArray(item.requirements)) {
+        details += `Type: ${item.type || item.source}\n`;
+        details += `Customer: ${item.customerName || 'N/A'}\n`;
+        details += `Project: ${item.projectName || 'N/A'}\n`;
+        details += `Description: ${item.description || 'N/A'}\n`;
+        details += `Completion: ${item.completion || 0}%\n`;
+        details += `File: ${item.fileName ? '📎 ' + item.fileName : 'No file'}\n`;
+        details += `Date Added: ${item.dateAdded || 'N/A'}\n\n`;
+        
+        details += 'REQUIREMENTS (Multi-User):\n';
+        details += '─────────────────────────────\n';
+        item.requirements.forEach((req, i) => {
+          details += `\n[${req.user}] - Added: ${req.dateAdded || 'N/A'}\n`;
+          details += `${req.text || '(No text)'}\n`;
+        });
+      } else {
+        // Regular item display
+        Object.keys(item).forEach(key => {
+          if (key === 'id' || key === 'source') return;
+          
+          let label = formatHeader(key);
+          let value = item[key];
+          
+          if (key === 'fileName' && value) {
+            details += `${label}: 📎 ${value}\n`;
+          } else if (key === 'fileSize' && value) {
+            details += `${label}: ${formatFileSize(value)}\n`;
+          } else if (key === 'completion') {
+            details += `${label}: ${value}%\n`;
+          } else if (value && typeof value === 'object') {
+            details += `${label}: ${JSON.stringify(value)}\n`;
+          } else if (value) {
+            details += `${label}: ${value}\n`;
+          }
+        });
+      }
+      
+      details += '\n═══════════════════════════════';
+      
+      // Display in A4 modal instead of alert
+      displayA4View(item, details);
+    }
+
+    // Display A4 View
+    function displayA4View(item, plainTextDetails) {
+      let html = `<h2>Item Details</h2>`;
+      
+      // Special handling for Customer Requirements
+      if (item.source === 'Customer Requirements' && item.requirements && Array.isArray(item.requirements)) {
+        html += `<div class="field"><span class="field-label">Type:</span><span class="field-value">${escapeHtml(item.type || item.source)}</span></div>`;
+        html += `<div class="field"><span class="field-label">Customer:</span><span class="field-value">${escapeHtml(item.customerName || 'N/A')}</span></div>`;
+        html += `<div class="field"><span class="field-label">Project:</span><span class="field-value">${escapeHtml(item.projectName || 'N/A')}</span></div>`;
+        html += `<div class="field"><span class="field-label">Description:</span><span class="field-value">${escapeHtml(item.description || 'N/A')}</span></div>`;
+        html += `<div class="field"><span class="field-label">Completion:</span><span class="field-value">${item.completion || 0}%</span></div>`;
+        html += `<div class="field"><span class="field-label">File:</span><span class="field-value">${item.fileName ? '📎 ' + escapeHtml(item.fileName) : 'No file'}</span></div>`;
+        html += `<div class="field"><span class="field-label">Date Added:</span><span class="field-value">${escapeHtml(item.dateAdded || 'N/A')}</span></div>`;
+        
+        html += `<div class="requirements-section">`;
+        html += `<h3 style="color:#2c3e50; margin-bottom:15px;">Requirements (Multi-User)</h3>`;
+        
+        item.requirements.forEach((req, i) => {
+          html += `<div class="requirement-item">`;
+          html += `<div class="requirement-header">${escapeHtml(req.user)} - ${escapeHtml(req.dateAdded || 'N/A')}</div>`;
+          html += `<div class="requirement-text">${escapeHtml(req.text || '(No text)')}</div>`;
+          html += `</div>`;
+        });
+        
+        html += `</div>`;
+      } else {
+        // Regular item display
+        Object.keys(item).forEach(key => {
+          if (key === 'id' || key === 'source') return;
+          
+          let label = formatHeader(key);
+          let value = item[key];
+          
+          if (key === 'fileName' && value) {
+            html += `<div class="field"><span class="field-label">${label}:</span><span class="field-value">📎 ${escapeHtml(value)}</span></div>`;
+          } else if (key === 'fileSize' && value) {
+            html += `<div class="field"><span class="field-label">${label}:</span><span class="field-value">${formatFileSize(value)}</span></div>`;
+          } else if (key === 'completion') {
+            html += `<div class="field"><span class="field-label">${label}:</span><span class="field-value">${value}%</span></div>`;
+          } else if (value && typeof value === 'object') {
+            html += `<div class="field"><span class="field-label">${label}:</span><span class="field-value">${escapeHtml(JSON.stringify(value))}</span></div>`;
+          } else if (value) {
+            html += `<div class="field"><span class="field-label">${label}:</span><span class="field-value">${escapeHtml(String(value))}</span></div>`;
+          }
+        });
+      }
+      
+      document.getElementById('a4Content').innerHTML = html;
+      document.getElementById('a4Modal').classList.add('active');
+    }
+
+    function closeA4View() {
+      document.getElementById('a4Modal').classList.remove('active');
+    }
+
+    function escapeHtml(s) {
+      if (s === null || s === undefined) return '';
+      return String(s).replace(/[&<>"'`]/g, function(m) {
+        return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;'}[m];
+      });
+    }
+
+    // Delete item
+    function deleteItem(id) {
+      if (!confirm('Are you sure you want to delete this item?')) return;
+      
+      try {
+        // Find which storage key contains this item
+        let found = false;
+        
+        // Check Product Summary
+        let psData = JSON.parse(localStorage.getItem(STORAGE_KEYS.productSummary) || '[]');
+        let psFiltered = psData.filter(item => item.id !== id);
+        if (psData.length !== psFiltered.length) {
+          localStorage.setItem(STORAGE_KEYS.productSummary, JSON.stringify(psFiltered));
+          found = true;
+        }
+        
+        // Check Product Details
+        let pdData = JSON.parse(localStorage.getItem(STORAGE_KEYS.productDetails) || '[]');
+        let pdFiltered = pdData.filter(item => item.id !== id);
+        if (pdData.length !== pdFiltered.length) {
+          localStorage.setItem(STORAGE_KEYS.productDetails, JSON.stringify(pdFiltered));
+          found = true;
+        }
+        
+        // Check Pricing Estimation
+        let peData = JSON.parse(localStorage.getItem(STORAGE_KEYS.pricingEstimation) || '[]');
+        let peFiltered = peData.filter(item => item.id !== id);
+        if (peData.length !== peFiltered.length) {
+          localStorage.setItem(STORAGE_KEYS.pricingEstimation, JSON.stringify(peFiltered));
+          found = true;
+        }
+        
+        // Check File Storage
+        let fsData = JSON.parse(localStorage.getItem(STORAGE_KEYS.fileStorage) || '[]');
+        let fsFiltered = fsData.filter(item => item.id !== id);
+        if (fsData.length !== fsFiltered.length) {
+          localStorage.setItem(STORAGE_KEYS.fileStorage, JSON.stringify(fsFiltered));
+          found = true;
+        }
+        
+        // Check Customer Requirements
+        let crData = JSON.parse(localStorage.getItem(STORAGE_KEYS.customerRequirements) || '[]');
+        let crFiltered = crData.filter(item => item.id !== id);
+        if (crData.length !== crFiltered.length) {
+          localStorage.setItem(STORAGE_KEYS.customerRequirements, JSON.stringify(crFiltered));
+          found = true;
+        }
+        
+        if (found) {
+          loadAllData();
+          alert('Item deleted successfully!');
+        } else {
+          alert('Item not found!');
+        }
+      } catch (e) {
+        alert('Error deleting item: ' + e.message);
+      }
+    }
+
+    // Export data
+    function exportData() {
+      const dataStr = JSON.stringify(filteredData, null, 2);
+      const dataBlob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(dataBlob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `manufacturing-data-${new Date().toISOString().split('T')[0]}.json`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    // Clear all data
+    function clearAllData() {
+      if (!confirm('Are you sure you want to delete ALL data? This action cannot be undone!')) return;
+      
+      try {
+        localStorage.removeItem(STORAGE_KEYS.productSummary);
+        localStorage.removeItem(STORAGE_KEYS.productDetails);
+        localStorage.removeItem(STORAGE_KEYS.pricingEstimation);
+        localStorage.removeItem(STORAGE_KEYS.fileStorage);
+        localStorage.removeItem(STORAGE_KEYS.customerRequirements);
+        allData = [];
+        filteredData = [];
+        updateStats();
+        renderData();
+        alert('All data cleared successfully!');
+      } catch (e) {
+        alert('Error clearing data: ' + e.message);
+      }
+    }
+
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', () => {
+      loadAllData();
+      
+      // Close modal when clicking outside
+      document.getElementById('contentModal').addEventListener('click', (e) => {
+        if (e.target.id === 'contentModal') {
+          closeModal();
+        }
+      });
+      
+      // Close modal with Escape key
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeModal();
+        }
+      });
+    });
+
+    // Show full content in modal
+    function showFullContent(fieldName, content) {
+      const modal = document.getElementById('contentModal');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalBody = document.getElementById('modalBody');
+      
+      modalTitle.textContent = formatHeader(fieldName);
+      modalBody.textContent = content;
+      modal.classList.add('active');
+    }
+
+    // Close modal
+    function closeModal() {
+      const modal = document.getElementById('contentModal');
+      modal.classList.remove('active');
+    }
+  </script>
+</body>
+</html>

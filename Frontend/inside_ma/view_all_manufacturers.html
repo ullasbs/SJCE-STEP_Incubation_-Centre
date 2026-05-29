@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SJCE - View All Manufacturers</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    :root {
+      --primary-color: #1a1a1a;
+      --secondary-color: #ffffff;
+      --accent-color: #e63946;
+      --success-color: #27ae60;
+      --text-color: #333333;
+      --light-gray: #f5f5f5;
+      --border-color: #e0e0e0;
+      --spacing-sm: 16px;
+      --spacing-md: 24px;
+      --spacing-lg: 32px;
+      --border-radius: 8px;
+      --font-family: 'Inter', sans-serif;
+      --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    body {
+      font-family: var(--font-family);
+      color: var(--text-color);
+      line-height: 1.6;
+      background-color: var(--light-gray);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 var(--spacing-md);
+      width: 100%;
+    }
+
+    /* Header */
+    header {
+      background-color: var(--primary-color);
+      color: var(--secondary-color);
+      padding: var(--spacing-sm) 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-sm);
+    }
+
+    .logo { height: 50px; width: auto; }
+
+    .header-title h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 0;
+    }
+
+    .header-title p {
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    nav ul {
+      display: flex;
+      list-style: none;
+      gap: var(--spacing-md);
+    }
+
+    nav a {
+      color: var(--secondary-color);
+      text-decoration: none;
+      font-weight: 500;
+      transition: all 0.3s;
+      padding: 8px 0;
+    }
+
+    nav a:hover { opacity: 0.8; }
+
+    /* Main Content */
+    main {
+      flex: 1;
+      padding: var(--spacing-lg) 0;
+    }
+
+    .page-header {
+      text-align: center;
+      margin-bottom: var(--spacing-lg);
+    }
+
+    .page-header h2 {
+      font-size: 2rem;
+      color: var(--primary-color);
+      margin-bottom: 8px;
+    }
+
+    .actions-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--spacing-md);
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .search-box {
+      flex: 1;
+      max-width: 400px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius);
+      font-size: 1rem;
+    }
+
+    .btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: var(--border-radius);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 1rem;
+    }
+
+    .btn-primary {
+      background-color: var(--success-color);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background-color: #229954;
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background-color: #95a5a6;
+      color: white;
+    }
+
+    .btn-secondary:hover { background-color: #7f8c8d; }
+
+    .btn-danger {
+      background-color: var(--accent-color);
+      color: white;
+      padding: 8px 16px;
+      font-size: 0.9rem;
+    }
+
+    .btn-danger:hover { background-color: #c0392b; }
+
+    .btn-edit {
+      background-color: #3498db;
+      color: white;
+      padding: 8px 16px;
+      font-size: 0.9rem;
+    }
+
+    .btn-edit:hover { background-color: #2980b9; }
+
+    .btn-view {
+      background-color: #9b59b6;
+      color: white;
+      padding: 8px 16px;
+      font-size: 0.9rem;
+    }
+
+    .btn-view:hover { background-color: #8e44ad; }
+
+    /* Table */
+    .table-container {
+      background: white;
+      border-radius: var(--border-radius);
+      box-shadow: var(--box-shadow);
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead {
+      background-color: var(--primary-color);
+      color: white;
+    }
+
+    th, td {
+      padding: 16px;
+      text-align: left;
+    }
+
+    th {
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border-color);
+      transition: background-color 0.2s;
+    }
+
+    tbody tr:hover {
+      background-color: #f8f9fa;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .status-pending {
+      background-color: #fff3cd;
+      color: #856404;
+    }
+
+    .status-approved {
+      background-color: #d4edda;
+      color: #155724;
+    }
+
+    .status-rejected {
+      background-color: #f8d7da;
+      color: #721c24;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .file-link {
+      color: #3498db;
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+
+    .file-link:hover {
+      text-decoration: underline;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 40px;
+      font-size: 1.2rem;
+      color: #666;
+    }
+
+    .no-data {
+      text-align: center;
+      padding: 60px 20px;
+      color: #999;
+    }
+
+    .no-data h3 {
+      margin-bottom: 12px;
+      color: #666;
+    }
+
+    /* Footer */
+    footer {
+      background-color: var(--secondary-color);
+      padding: var(--spacing-lg) 0;
+      border-top: 1px solid var(--border-color);
+      margin-top: auto;
+    }
+
+    .footer-content {
+      text-align: center;
+      color: var(--text-color);
+      opacity: 0.7;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .header-content {
+        flex-direction: column;
+        gap: var(--spacing-sm);
+      }
+
+      .actions-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .search-box {
+        max-width: 100%;
+      }
+
+      table {
+        font-size: 0.9rem;
+      }
+
+      th, td {
+        padding: 12px 8px;
+      }
+
+      .action-buttons {
+        flex-direction: column;
+      }
+    }
+
+    .logout-btn {
+      background-color: transparent;
+      border: 1px solid rgba(255,255,255,0.3);
+      color: white;
+      padding: 8px 16px;
+      border-radius: var(--border-radius);
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.3s;
+    }
+
+    .logout-btn:hover {
+      background-color: rgba(255,255,255,0.1);
+      border-color: rgba(255,255,255,0.5);
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <div class="container">
+      <div class="header-content">
+        <div class="logo-container">
+          <img src="https://www.sjcestep.in/images/home/step-logo-updated.png" alt="SJCE Logo" class="logo">
+          <div class="header-title">
+            <h1>SJCE Incubation Center</h1>
+            <p>Manufacturer Management System</p>
+          </div>
+        </div>
+        <div class="user-info">
+          <span id="userName">Loading...</span>
+          <button class="logout-btn" onclick="handleLogout()">Logout</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main>
+    <div class="container">
+      <div class="page-header">
+        <h2>All Manufacturers</h2>
+        <p>View and manage all manufacturer records</p>
+      </div>
+
+      <div class="actions-bar">
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="Search manufacturers..." onkeyup="handleSearch()">
+        </div>
+        <div style="display: flex; gap: 12px;">
+          <button class="btn btn-primary" onclick="window.location.href='create_manufacturer.html'">
+            + Add New Manufacturer
+          </button>
+          <button class="btn btn-secondary" onclick="window.location.href='../manufa.html'">
+            ← Back to Manufacturing
+          </button>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <div id="loadingDiv" class="loading">
+          Loading manufacturers...
+        </div>
+        <div id="noDataDiv" class="no-data" style="display: none;">
+          <h3>No Manufacturers Found</h3>
+          <p>Click "Add New Manufacturer" to create your first entry</p>
+        </div>
+        <table id="manufacturersTable" style="display: none;">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Manufacturer Name</th>
+              <th>Customer Requirements</th>
+              <th>Product Summary</th>
+              <th>Product Details</th>
+              <th>Status</th>
+              <th>Upload Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="manufacturersBody">
+            <!-- Data will be loaded here -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-content">
+        <p>&copy; 2025 SJCE Incubation Center. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Load API Config -->
+  <script src="../js/config.js"></script>
+  
+  <script>
+    let allManufacturers = [];
+
+    // Check authentication on page load
+    window.addEventListener('DOMContentLoaded', async function() {
+      if (!API.isAuthenticated()) {
+        alert('Please login to access this page.');
+        window.location.href = '../login.html';
+        return;
+      }
+
+      // Display user info
+      const userData = API.getUserData();
+      if (userData) {
+        document.getElementById('userName').textContent = `Welcome, ${userData.full_name || userData.username}`;
+      }
+
+      // Load manufacturers
+      await loadManufacturers();
+    });
+
+    async function loadManufacturers() {
+      const loadingDiv = document.getElementById('loadingDiv');
+      const noDataDiv = document.getElementById('noDataDiv');
+      const table = document.getElementById('manufacturersTable');
+      
+      try {
+        loadingDiv.style.display = 'block';
+        noDataDiv.style.display = 'none';
+        table.style.display = 'none';
+
+        const response = await API.get(API_CONFIG.ENDPOINTS.READ_MANUFACTURERS);
+        
+        if (response.success && response.data && response.data.length > 0) {
+          allManufacturers = response.data;
+          displayManufacturers(allManufacturers);
+          loadingDiv.style.display = 'none';
+          table.style.display = 'table';
+        } else {
+          loadingDiv.style.display = 'none';
+          noDataDiv.style.display = 'block';
+        }
+      } catch (error) {
+        console.error('Error loading manufacturers:', error);
+        loadingDiv.innerHTML = '<p style="color: #e74c3c;">Error loading data. Please try again.</p>';
+      }
+    }
+
+    function displayManufacturers(manufacturers) {
+      const tbody = document.getElementById('manufacturersBody');
+      tbody.innerHTML = '';
+
+      manufacturers.forEach(mfr => {
+        const row = document.createElement('tr');
+        
+        row.innerHTML = `
+          <td>${mfr.id}</td>
+          <td><strong>${escapeHtml(mfr.manufacturer_name)}</strong></td>
+          <td>${mfr.customer_requirements ? `<a href="${API.getFileUrl(mfr.customer_requirements)}" class="file-link" target="_blank">View File</a>` : '-'}</td>
+          <td>${mfr.product_summary ? `<a href="${API.getFileUrl(mfr.product_summary)}" class="file-link" target="_blank">View File</a>` : '-'}</td>
+          <td>${mfr.product_details ? `<a href="${API.getFileUrl(mfr.product_details)}" class="file-link" target="_blank">View File</a>` : '-'}</td>
+          <td><span class="status-badge status-${mfr.status || 'pending'}">${(mfr.status || 'pending').toUpperCase()}</span></td>
+          <td>${formatDate(mfr.upload_date)}</td>
+          <td>
+            <div class="action-buttons">
+              <button class="btn btn-view" onclick="viewManufacturer(${mfr.id})">View</button>
+              <button class="btn btn-edit" onclick="editManufacturer(${mfr.id})">Edit</button>
+              <button class="btn btn-danger" onclick="deleteManufacturer(${mfr.id}, '${escapeHtml(mfr.manufacturer_name)}')">Delete</button>
+            </div>
+          </td>
+        `;
+        
+        tbody.appendChild(row);
+      });
+    }
+
+    function handleSearch() {
+      const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+      
+      if (!searchTerm) {
+        displayManufacturers(allManufacturers);
+        return;
+      }
+
+      const filtered = allManufacturers.filter(mfr => 
+        mfr.manufacturer_name.toLowerCase().includes(searchTerm) ||
+        (mfr.status || '').toLowerCase().includes(searchTerm) ||
+        mfr.id.toString().includes(searchTerm)
+      );
+
+      displayManufacturers(filtered);
+    }
+
+    function viewManufacturer(id) {
+      window.location.href = `view_manufacturer.html?id=${id}`;
+    }
+
+    function editManufacturer(id) {
+      window.location.href = `edit_manufacturer.html?id=${id}`;
+    }
+
+    async function deleteManufacturer(id, name) {
+      if (!confirm(`Are you sure you want to delete "${name}"?\n\nThis action cannot be undone.`)) {
+        return;
+      }
+
+      try {
+        const response = await API.delete(API_CONFIG.ENDPOINTS.DELETE_MANUFACTURER, { id });
+        
+        if (response.success) {
+          alert('Manufacturer deleted successfully!');
+          await loadManufacturers(); // Reload the list
+        } else {
+          alert('Error: ' + (response.message || 'Failed to delete manufacturer'));
+        }
+      } catch (error) {
+        console.error('Delete error:', error);
+        alert('Failed to delete manufacturer. Please try again.');
+      }
+    }
+
+    async function handleLogout() {
+      if (confirm('Are you sure you want to logout?')) {
+        await API.logout();
+      }
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+  </script>
+</body>
+</html>

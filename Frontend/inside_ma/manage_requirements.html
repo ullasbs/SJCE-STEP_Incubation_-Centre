@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Requirements</title>
+    <script src="../js/auth_guard.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+        }
+
+        header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .logo-img {
+            height: 45px;
+            width: auto;
+        }
+
+        .back-btn {
+            background-color: transparent;
+            color: white;
+            border: 1px solid white;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .back-btn:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        h1, h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+
+        .btn:hover {
+            background-color: #45a049;
+        }
+
+        .btn-secondary {
+            background-color: #757575;
+        }
+
+        .btn-secondary:hover {
+            background-color: #616161;
+        }
+
+        .form-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            display: none;
+        }
+
+        .form-container.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #555;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .table-container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+
+        .action-btn {
+            padding: 6px 12px;
+            margin-right: 5px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .view-btn {
+            background-color: #2196F3;
+            color: white;
+        }
+
+        .edit-btn {
+            background-color: #ff9800;
+            color: white;
+        }
+
+        .delete-btn {
+            background-color: #f44336;
+            color: white;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .message.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .message.active {
+            display: block;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .priority-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .priority-high {
+            background-color: #c62828;
+            color: white;
+        }
+
+        .priority-medium {
+            background-color: #8d6e63;
+            color: white;
+        }
+
+        .priority-low {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-pending {
+            background-color: #b8860b;
+            color: white;
+        }
+
+        .status-in-progress {
+            background-color: #5c7a99;
+            color: white;
+        }
+
+        .status-completed {
+            background-color: #4CAF50;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <img src="../../uploads/images.png" alt="TSMC Logo" class="logo-img">
+            <span>Manage Requirements</span>
+        </div>
+        <a href="manufacturer_dashboard.html" class="back-btn">← Back to Dashboard</a>
+    </header>
+
+    <div class="container">
+        <h1>Customer Requirements Management</h1>
+
+        <div id="message" class="message"></div>
+
+        <button class="btn" id="addRequirementBtn" onclick="showAddForm()">+ Add New Requirement</button>
+
+        <!-- Add/Edit Requirement Form -->
+        <div id="requirementForm" class="form-container">
+            <h2 id="formTitle">Add New Requirement</h2>
+            <form id="addEditForm" onsubmit="saveRequirement(event)">
+                <input type="hidden" id="requirementId" value="">
+                
+                <div class="form-group">
+                    <label for="customerId">Select Customer *</label>
+                    <select id="customerId" required>
+                        <option value="">Select Customer</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="requirementTitle">Requirement Title *</label>
+                    <input type="text" id="requirementTitle" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Description *</label>
+                    <textarea id="description" required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="deadline">Deadline</label>
+                    <input type="date" id="deadline">
+                </div>
+
+                <div class="form-group">
+                    <label for="notes">Notes</label>
+                    <textarea id="notes"></textarea>
+                </div>
+
+                <div>
+                    <button type="submit" class="btn">Save Requirement</button>
+                    <button type="button" class="btn btn-secondary" onclick="hideForm()">Cancel</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Requirements Table -->
+        <div class="table-container">
+            <h2>All Requirements</h2>
+            <div id="loadingDiv" class="loading">Loading requirements...</div>
+            <div id="noDataDiv" class="no-data" style="display: none;">No requirements found.</div>
+            <table id="requirementsTable" style="display: none;">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Customer</th>
+                        <th>Deadline</th>
+                        <th>Date Added</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="requirementsList"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="../js/auth_guard.js"></script>
+    <script>
+        const API_BASE_URL = 'http://localhost:8000/api';
+        let allRequirements = [];
+        let customersCache = [];
+        let currentUserInfo = null;
+        let loggedInCustomerId = '';
+
+        function checkAuth() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                alert('Please login first');
+                window.location.href = '../login.html';
+                return false;
+            }
+            return true;
+        }
+
+        function getAuthHeaders() {
+            return {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + localStorage.getItem('token')
+            };
+        }
+
+        function showMessage(text, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = text;
+            messageDiv.className = 'message ' + type + ' active';
+            
+            setTimeout(function() {
+                messageDiv.className = 'message';
+            }, 5000);
+        }
+
+        function showPersistentMessage(text, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = text;
+            messageDiv.className = 'message ' + type + ' active';
+        }
+
+        function normalizeText(value) {
+            return (value || '').trim().toLowerCase();
+        }
+
+        async function getCurrentUserInfo() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                return null;
+            }
+
+            try {
+                const response = await fetch('http://localhost:8000/users/verify-token', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': 'Bearer ' + token
+                    }
+                });
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success || !data.user) {
+                    showPersistentMessage('Session expired. Please login again.', 'error');
+                    return null;
+                }
+
+                return {
+                    role: data.user.role || localStorage.getItem('userRole') || '',
+                    email: data.user.email || '',
+                    name: localStorage.getItem('userName') || ''
+                };
+            } catch (error) {
+                showPersistentMessage('Unable to verify session. Please try again.', 'error');
+                return null;
+            }
+        }
+
+        function resolveCustomerForUser(customers, userInfo) {
+            if (!userInfo) {
+                return null;
+            }
+
+            const emailKey = normalizeText(userInfo.email);
+            if (emailKey) {
+                const emailMatch = customers.find(c => normalizeText(c.email) === emailKey);
+                if (emailMatch) {
+                    return emailMatch;
+                }
+            }
+
+            const nameKey = normalizeText(userInfo.name);
+            if (nameKey) {
+                return customers.find(c => normalizeText(c.customerName) === nameKey) || null;
+            }
+
+            return null;
+        }
+
+        function disableRequirementActions(reason) {
+            const addButton = document.getElementById('addRequirementBtn');
+            if (addButton) {
+                addButton.disabled = true;
+            }
+            document.getElementById('requirementForm').classList.remove('active');
+            showPersistentMessage(reason, 'error');
+        }
+
+        function showAddForm() {
+            document.getElementById('formTitle').textContent = 'Add New Requirement';
+            document.getElementById('requirementId').value = '';
+            document.getElementById('addEditForm').reset();
+            document.getElementById('customerId').disabled = false;
+            document.getElementById('requirementForm').classList.add('active');
+        }
+
+        function hideForm() {
+            document.getElementById('requirementForm').classList.remove('active');
+            document.getElementById('addEditForm').reset();
+        }
+
+        async function loadCustomers() {
+            try {
+                const response = await fetch(API_BASE_URL + '/manufacturing/customers', {
+                    method: 'GET',
+                    headers: getAuthHeaders()
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to load customers');
+                }
+
+                const data = await response.json();
+
+                if (!data.success || !Array.isArray(data.customers)) {
+                    showPersistentMessage('Failed to load customers list.', 'error');
+                    return false;
+                }
+
+                customersCache = data.customers;
+
+                if (customersCache.length === 0) {
+                    disableRequirementActions('No customers found. Please add a customer first.');
+                    return false;
+                }
+
+                const customerSelect = document.getElementById('customerId');
+                customerSelect.innerHTML = '<option value="">Select Customer</option>';
+                customersCache.forEach(function(customer) {
+                    const option = document.createElement('option');
+                    option.value = customer.id;
+                    option.textContent = customer.customerName;
+                    customerSelect.appendChild(option);
+                });
+
+                if (currentUserInfo && currentUserInfo.role === 'employee') {
+                    const matchedCustomer = resolveCustomerForUser(customersCache, currentUserInfo);
+                    if (!matchedCustomer) {
+                        loggedInCustomerId = '';
+                        showPersistentMessage('We could not match your login to a customer record. The dropdown is loaded, but the list below cannot show customer-specific requirements.', 'error');
+                    } else {
+                        loggedInCustomerId = matchedCustomer.id;
+                    }
+                } else {
+                    loggedInCustomerId = '';
+                    if (customersCache.length === 1) {
+                        showPersistentMessage('Only one customer was returned from the server. If you expected more, check the customer list in the backend.', 'error');
+                    }
+                }
+
+                return true;
+            } catch (error) {
+                showPersistentMessage('Error loading customers: ' + error.message, 'error');
+                return false;
+            }
+        }
+
+        async function loadAllRequirements() {
+            try {
+                document.getElementById('loadingDiv').style.display = 'block';
+                document.getElementById('requirementsTable').style.display = 'none';
+                document.getElementById('noDataDiv').style.display = 'none';
+
+                allRequirements = [];
+
+                if (currentUserInfo && currentUserInfo.role === 'employee') {
+                    if (!loggedInCustomerId) {
+                        document.getElementById('loadingDiv').style.display = 'none';
+                        document.getElementById('noDataDiv').style.display = 'block';
+                        return;
+                    }
+
+                    const reqResponse = await fetch(API_BASE_URL + '/manufacturing/requirements/' + loggedInCustomerId, {
+                        method: 'GET',
+                        headers: getAuthHeaders()
+                    });
+
+                    if (!reqResponse.ok) {
+                        throw new Error('Failed to load requirements');
+                    }
+
+                    const reqData = await reqResponse.json();
+                    if (reqData.success && Array.isArray(reqData.requirements)) {
+                        allRequirements = reqData.requirements;
+                    }
+                } else {
+                    if (!customersCache.length) {
+                        document.getElementById('loadingDiv').style.display = 'none';
+                        document.getElementById('noDataDiv').style.display = 'block';
+                        return;
+                    }
+
+                    for (let customer of customersCache) {
+                        const reqResponse = await fetch(API_BASE_URL + '/manufacturing/requirements/' + customer.id, {
+                            method: 'GET',
+                            headers: getAuthHeaders()
+                        });
+
+                        if (!reqResponse.ok) {
+                            continue;
+                        }
+
+                        const reqData = await reqResponse.json();
+                        if (reqData.success && reqData.requirements && reqData.requirements.length > 0) {
+                            allRequirements = allRequirements.concat(reqData.requirements);
+                        }
+                    }
+                }
+
+                document.getElementById('loadingDiv').style.display = 'none';
+
+                if (allRequirements.length > 0) {
+                    displayRequirements(allRequirements);
+                    document.getElementById('requirementsTable').style.display = 'table';
+                    document.getElementById('noDataDiv').style.display = 'none';
+                } else {
+                    document.getElementById('requirementsTable').style.display = 'none';
+                    document.getElementById('noDataDiv').style.display = 'block';
+                }
+            } catch (error) {
+                document.getElementById('loadingDiv').style.display = 'none';
+                showMessage('Error loading requirements: ' + error.message, 'error');
+            }
+        }
+
+        function displayRequirements(requirements) {
+            const tbody = document.getElementById('requirementsList');
+            tbody.innerHTML = '';
+
+            requirements.forEach(function(req) {
+                const tr = document.createElement('tr');
+                
+                const dateAdded = new Date(req.createdAt).toLocaleDateString();
+                const deadline = req.deadline ? new Date(req.deadline).toLocaleDateString() : '-';
+                
+                tr.innerHTML = `
+                    <td>${req.requirementTitle}</td>
+                    <td>${req.customerName}</td>
+                    <td>${deadline}</td>
+                    <td>${dateAdded}</td>
+                    <td>
+                        <button class="action-btn view-btn" onclick="viewRequirement('${req._id}')">View</button>
+                        <button class="action-btn edit-btn" onclick="editRequirement('${req._id}')">Edit</button>
+                        <button class="action-btn delete-btn" onclick="deleteRequirement('${req._id}', '${req.requirementTitle}')">Delete</button>
+                    </td>
+                `;
+                
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function saveRequirement(event) {
+            event.preventDefault();
+
+            const requirementId = document.getElementById('requirementId').value;
+            const resolvedCustomerId = document.getElementById('customerId').value;
+
+            if (!resolvedCustomerId) {
+                showMessage('Please select a customer.', 'error');
+                return;
+            }
+
+            const requirementData = {
+                customerId: resolvedCustomerId,
+                requirementTitle: document.getElementById('requirementTitle').value,
+                description: document.getElementById('description').value,
+                deadline: document.getElementById('deadline').value || null,
+                notes: document.getElementById('notes').value
+            };
+
+            try {
+                let url = API_BASE_URL + '/manufacturing/requirements';
+                let method = 'POST';
+
+                if (requirementId) {
+                    url += '/' + requirementId;
+                    method = 'PUT';
+                }
+
+                const response = await fetch(url, {
+                    method: method,
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify(requirementData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showMessage('Requirement saved successfully!', 'success');
+                    hideForm();
+                    loadAllRequirements();
+                } else {
+                    showMessage('Error: ' + data.message, 'error');
+                }
+            } catch (error) {
+                showMessage('Error saving requirement: ' + error.message, 'error');
+            }
+        }
+
+        function viewRequirement(requirementId) {
+            const req = allRequirements.find(r => r._id === requirementId);
+            if (req) {
+                let details = 'Requirement Details:\n\n';
+                details += 'Title: ' + req.requirementTitle + '\n';
+                details += 'Customer: ' + req.customerName + '\n';
+                details += 'Description: ' + req.description + '\n';
+                details += 'Deadline: ' + (req.deadline ? new Date(req.deadline).toLocaleDateString() : 'N/A') + '\n';
+                details += 'Notes: ' + (req.notes || 'N/A') + '\n';
+                details += 'Added: ' + new Date(req.createdAt).toLocaleString();
+                
+                alert(details);
+            }
+        }
+
+        function editRequirement(requirementId) {
+            const req = allRequirements.find(r => r._id === requirementId);
+            if (req) {
+                document.getElementById('formTitle').textContent = 'Edit Requirement';
+                document.getElementById('requirementId').value = req._id;
+                const customerSelect = document.getElementById('customerId');
+                customerSelect.value = req.customerId || '';
+                customerSelect.disabled = false;
+                document.getElementById('requirementTitle').value = req.requirementTitle;
+                document.getElementById('description').value = req.description;
+                document.getElementById('deadline').value = req.deadline ? req.deadline.split('T')[0] : '';
+                document.getElementById('notes').value = req.notes || '';
+                document.getElementById('requirementForm').classList.add('active');
+            }
+        }
+
+        async function deleteRequirement(requirementId, title) {
+            if (!confirm('Are you sure you want to delete requirement: ' + title + '?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(API_BASE_URL + '/manufacturing/requirements/' + requirementId, {
+                    method: 'DELETE',
+                    headers: getAuthHeaders()
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showMessage('Requirement deleted successfully!', 'success');
+                    loadAllRequirements();
+                } else {
+                    showMessage('Error: ' + data.message, 'error');
+                }
+            } catch (error) {
+                showMessage('Error deleting requirement: ' + error.message, 'error');
+            }
+        }
+
+        async function initializePage() {
+            currentUserInfo = await getCurrentUserInfo();
+            if (!currentUserInfo) {
+                return;
+            }
+
+            const customersLoaded = await loadCustomers();
+            if (!customersLoaded) {
+                return;
+            }
+
+            await loadAllRequirements();
+        }
+
+        if (checkAuth()) {
+            initializePage();
+        }
+    </script>
+</body>
+</html>

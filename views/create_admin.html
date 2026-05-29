@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Admin</title>
+    <style>
+        :root {
+            --primary-blue: #1a365d;
+            --accent-blue: #2d5b8f;
+            --light-blue: #e8f0fe;
+            --dark-gray: #333;
+            --medium-gray: #666;
+            --light-gray: #f5f5f5;
+            --white: #ffffff;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--dark-gray);
+            background-color: var(--light-gray);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 16px;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 420px;
+            background: var(--white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 32px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--primary-blue);
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-size: 1.6rem;
+            line-height: 1.2;
+            color: var(--primary-blue);
+        }
+
+        .subtitle {
+            margin: 0 0 24px;
+            color: var(--medium-gray);
+        }
+
+        form {
+            display: grid;
+            gap: 16px;
+        }
+
+        label {
+            display: grid;
+            gap: 8px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--dark-gray);
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: var(--border-radius);
+            border: 1px solid #ddd;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 2px rgba(45, 91, 143, 0.2);
+        }
+
+        .hint {
+            font-size: 0.85rem;
+            color: var(--medium-gray);
+        }
+
+        button {
+            border: none;
+            padding: 12px 16px;
+            border-radius: var(--border-radius);
+            background: var(--primary-blue);
+            color: var(--white);
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        button:hover {
+            background: black;
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .status {
+            min-height: 20px;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .status.success {
+            color: #27ae60;
+        }
+
+        .status.error {
+            color: #e53e3e;
+        }
+
+        .footer-note {
+            margin-top: 18px;
+            color: var(--medium-gray);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 600px) {
+            .card {
+                padding: 24px;
+            }
+
+            h1 {
+                font-size: 1.4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="page">
+        <section class="card" aria-labelledby="pageTitle">
+            <div class="eyebrow">Admin tools</div>
+            <h1 id="pageTitle">Create Admin Account</h1>
+            <p class="subtitle">Add a new admin user with full access rights.</p>
+
+            <form id="createAdminForm" novalidate>
+                <label for="name">
+                    Full Name
+                    <input type="text" id="name" name="name" autocomplete="name" placeholder="Enter full name" required>
+                </label>
+
+                <label for="email">
+                    Email Address
+                    <input type="email" id="email" name="email" autocomplete="email" placeholder="name@example.com" required>
+                </label>
+
+                <label for="password">
+                    Password
+                    <input type="password" id="password" name="password" autocomplete="new-password" placeholder="At least 6 characters" required>
+                </label>
+
+                <span class="hint">Password is hashed using the existing system.</span>
+
+                <button type="submit" id="submitBtn">Create Admin</button>
+                <p id="statusMessage" class="status" role="status" aria-live="polite"></p>
+            </form>
+
+            <div class="footer-note">Only logged-in admins can use this page.</div>
+        </section>
+    </main>
+
+    <script>
+        const form = document.getElementById('createAdminForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const statusMessage = document.getElementById('statusMessage');
+        const token = localStorage.getItem('token');
+
+        function setStatus(type, message) {
+            statusMessage.textContent = message;
+            statusMessage.className = 'status ' + type;
+        }
+
+        function clearStatus() {
+            statusMessage.textContent = '';
+            statusMessage.className = 'status';
+        }
+
+        function validateInputs(name, email, password) {
+            const errors = [];
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+            if (!name) {
+                errors.push('Name is required.');
+            }
+            if (!email) {
+                errors.push('Email is required.');
+            } else if (!emailPattern.test(email)) {
+                errors.push('Email format looks invalid.');
+            }
+            if (!password) {
+                errors.push('Password is required.');
+            } else if (password.length < 6) {
+                errors.push('Password must be at least 6 characters.');
+            }
+
+            return errors;
+        }
+
+        async function verifyAdminAccess() {
+            try {
+                const headers = {};
+
+                if (token) {
+                    headers.Authorization = 'Bearer ' + token;
+                }
+
+                const response = await fetch('/users/verify-token', {
+                    method: 'GET',
+                    headers,
+                    credentials: 'include'
+                });
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    setStatus('error', 'Your session expired. Please login again.');
+                    setTimeout(() => {
+                        window.location.href = '/login.html';
+                    }, 1200);
+                    return false;
+                }
+
+                if (!data.user || data.user.role !== 'admin') {
+                    setStatus('error', 'Admin access required.');
+                    setTimeout(() => {
+                        window.location.href = '/main_dashboard.html';
+                    }, 1200);
+                    return false;
+                }
+
+                return true;
+            } catch (error) {
+                setStatus('error', 'Unable to verify session right now.');
+                return false;
+            }
+        }
+
+        form.addEventListener('submit', async function (event) {
+            event.preventDefault();
+            clearStatus();
+
+            const name = document.getElementById('name').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+
+            const errors = validateInputs(name, email, password);
+            if (errors.length > 0) {
+                setStatus('error', errors.join(' '));
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Creating...';
+
+            try {
+                const headers = {
+                    'Content-Type': 'application/json'
+                };
+
+                if (token) {
+                    headers.Authorization = 'Bearer ' + token;
+                }
+
+                const response = await fetch('/api/admin/create-admin', {
+                    method: 'POST',
+                    headers,
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        name,
+                        email,
+                        password
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    setStatus('success', data.message || 'Admin created successfully.');
+                    form.reset();
+                } else {
+                    setStatus('error', data.message || data.error || 'Failed to create admin.');
+                }
+            } catch (error) {
+                setStatus('error', 'Server error. Please try again.');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Create Admin';
+            }
+        });
+
+        verifyAdminAccess();
+    </script>
+</body>
+</html>

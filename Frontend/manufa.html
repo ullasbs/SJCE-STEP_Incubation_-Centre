@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SJCE Incubation Center - Manufacturing</title>
+  <script src="js/auth_guard.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* CSS Reset and Base Styles */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    :root {
+      --primary-color: #1a1a1a;
+      --secondary-color: #ffffff;
+      --accent-color: #e63946;
+      --text-color: #333333;
+      --light-gray: #f5f5f5;
+      --border-color: #e0e0e0;
+      --spacing-xs: 8px;
+      --spacing-sm: 16px;
+      --spacing-md: 24px;
+      --spacing-lg: 32px;
+      --spacing-xl: 48px;
+      --spacing-xxl: 64px;
+      --border-radius: 8px;
+      --font-family: 'Inter', sans-serif;
+      --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      --transition: all 0.3s ease;
+    }
+
+    body {
+      font-family: var(--font-family);
+      color: var(--text-color);
+      line-height: 1.6;
+      background-color: var(--light-gray);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 var(--spacing-md);
+    }
+
+    /* Header Styles */
+    header {
+      background-color: var(--primary-color);
+      color: var(--secondary-color);
+      padding: var(--spacing-sm) 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-sm);
+    }
+
+    .logo {
+      height: 50px;
+      width: auto;
+    }
+
+    .header-title h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 0;
+    }
+
+    .header-title p {
+      font-size: 0.9rem;
+      opacity: 0.9;
+      margin-bottom: 0;
+    }
+
+    nav ul {
+      display: flex;
+      list-style: none;
+      gap: var(--spacing-md);
+    }
+
+    nav a {
+      color: var(--secondary-color);
+      text-decoration: none;
+      font-weight: 500;
+      transition: var(--transition);
+      padding: var(--spacing-xs) 0;
+      position: relative;
+    }
+
+    nav a:hover {
+      color: var(--accent-color);
+    }
+
+    nav a::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background-color: var(--accent-color);
+      transition: var(--transition);
+    }
+
+    nav a:hover::after {
+      width: 100%;
+    }
+
+    /* Main Content Styles */
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--spacing-xxl) 0;
+    }
+
+    .manufacturing-section {
+      width: 100%;
+    }
+
+    .page-header {
+      text-align: center;
+      margin-bottom: var(--spacing-xl);
+    }
+
+    .page-header h2 {
+      font-size: 2.5rem;
+      color: var(--primary-color);
+      margin-bottom: var(--spacing-sm);
+    }
+
+    .page-header p {
+      font-size: 1.1rem;
+      color: var(--text-color);
+      opacity: 0.8;
+    }
+
+    /* Button Grid Container */
+    .button-wrap {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: var(--spacing-md);
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    /* Navigation Button Styles */
+    .nav-btn {
+      appearance: none;
+      -webkit-appearance: none;
+      background-color: var(--secondary-color);
+      border: 2px solid var(--border-color);
+      border-radius: var(--border-radius);
+      padding: var(--spacing-lg);
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--primary-color);
+      cursor: pointer;
+      box-shadow: var(--box-shadow);
+      transition: var(--transition);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .nav-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(230, 57, 70, 0.1), transparent);
+      transition: left 0.5s ease;
+    }
+
+    .nav-btn:hover::before {
+      left: 100%;
+    }
+
+    .nav-btn:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+      border-color: var(--accent-color);
+    }
+
+    .nav-btn:active {
+      transform: translateY(-2px);
+    }
+
+    .nav-btn:focus {
+      outline: 3px solid rgba(230, 57, 70, 0.3);
+      outline-offset: 2px;
+    }
+
+    .nav-label {
+      display: block;
+      line-height: 1.4;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Footer Styles */
+    footer {
+      background-color: var(--secondary-color);
+      padding: var(--spacing-lg) 0;
+      border-top: 1px solid var(--border-color);
+      margin-top: auto;
+    }
+
+    .footer-content {
+      text-align: center;
+    }
+
+    .footer-content p {
+      color: var(--text-color);
+      opacity: 0.7;
+      margin-bottom: 0;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .header-content {
+        flex-direction: column;
+        gap: var(--spacing-sm);
+      }
+
+      nav ul {
+        gap: var(--spacing-sm);
+      }
+
+      .page-header h2 {
+        font-size: 2rem;
+      }
+
+      .button-wrap {
+        grid-template-columns: 1fr;
+        gap: var(--spacing-sm);
+      }
+
+      .nav-btn {
+        padding: var(--spacing-md);
+        font-size: 1rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .logo {
+        height: 40px;
+      }
+
+      .header-title h1 {
+        font-size: 1.2rem;
+      }
+
+      .header-title p {
+        font-size: 0.8rem;
+      }
+
+      nav ul {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .page-header h2 {
+        font-size: 1.75rem;
+      }
+    }
+
+    /* Accessibility */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <div class="container">
+      <div class="header-content">
+        <div class="logo-container">
+          <img src="https://www.sjcestep.in/images/home/step-logo-updated.png" alt="SJCE Incubation Center Logo" class="logo">
+          <div class="header-title">
+            <h1>SJCE Incubation Center</h1>
+            <p>Manufacturing Management System</p>
+          </div>
+        </div>
+        <nav>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="index.html">Dashboard</a></li>
+            <li><a href="login.html">Login</a></li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main>
+    <div class="container">
+      <div class="manufacturing-section">
+        <div class="page-header">
+          <h2>Manufacturing Navigation</h2>
+          <p>Select a module to manage your manufacturing processes</p>
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div class="button-wrap" role="navigation" aria-label="Manufacturing navigation">
+    <button class="nav-btn" data-href="inside_ma/create_manufacturer.html" aria-label="Add New Manufacturer">
+      <span class="nav-label">➕ Add New Manufacturer</span>
+    </button>
+
+    <button class="nav-btn" data-href="inside_ma/view_all_manufacturers.html" aria-label="View All Manufacturers">
+      <span class="nav-label">📋 View All Manufacturers</span>
+    </button>
+
+    <button class="nav-btn" data-href="inside_ma/CustomerRequirement.html" aria-label="Customer Requirements">
+      <span class="nav-label">Customer Requirements</span>
+    </button>
+
+    <button class="nav-btn" data-href="inside_ma/productSummary.html" aria-label="Product Summary">
+      <span class="nav-label">Product Summary</span>
+    </button>
+
+    <button class="nav-btn" data-href="inside_ma/product_details.html" aria-label="Product Details">
+      <span class="nav-label">Product Details</span>
+    </button>
+
+    <button class="nav-btn" data-href="inside_ma/Filestorage.html" aria-label="File Storage">
+      <span class="nav-label">File Storage</span>
+    </button>
+  </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-content">
+        <p>&copy; 2025 SJCE Incubation Center. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Load API Config -->
+  <script src="./js/config.js"></script>
+  
+  <script src="js/auth_guard.js"></script>
+  <script>
+    // Check authentication
+    window.addEventListener('DOMContentLoaded', function() {
+      if (!API.isAuthenticated()) {
+        alert('Please login to access this page.');
+        window.location.href = 'login.html';
+        return;
+      }
+    });
+
+    // Make the buttons navigable
+    (function(){
+      const buttons = document.querySelectorAll('.nav-btn');
+      buttons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const href = btn.dataset.href;
+          if(href && href !== '#') window.location.href = href;
+          else alert('Please set the data-href on this button to the target page');
+        });
+
+        // allow Enter/Space activation when focused
+        btn.addEventListener('keydown', (e) => {
+          if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); btn.click(); }
+        });
+      });
+    })();
+  </script>
+
+  <noscript>
+    <!-- If JS is disabled, the page will still show the buttons; you can change them
+         to links by replacing button elements with <a href="..."> in environments with no JS. -->
+  </noscript>
+</body>
+</html>

@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Customers</title>
+    <script src="../js/auth_guard.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+        }
+
+        /* Header */
+        header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .logo-img {
+            height: 45px;
+            width: auto;
+        }
+
+        .back-btn {
+            background-color: transparent;
+            color: white;
+            border: 1px solid white;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .back-btn:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 30px;
+        }
+
+        /* Buttons */
+        .btn {
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+
+        .btn:hover {
+            background-color: #45a049;
+        }
+
+        .btn-danger {
+            background-color: #f44336;
+        }
+
+        .btn-danger:hover {
+            background-color: #da190b;
+        }
+
+        .btn-secondary {
+            background-color: #757575;
+        }
+
+        .btn-secondary:hover {
+            background-color: #616161;
+        }
+
+        /* Form Styles */
+        .form-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            display: none;
+        }
+
+        .form-container.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #555;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+
+        /* Table Styles */
+        .table-container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+
+        .action-btn {
+            padding: 6px 12px;
+            margin-right: 5px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .view-btn {
+            background-color: #2196F3;
+            color: white;
+        }
+
+        .view-btn:hover {
+            background-color: #0b7dda;
+        }
+
+        .edit-btn {
+            background-color: #ff9800;
+            color: white;
+        }
+
+        .edit-btn:hover {
+            background-color: #e68900;
+        }
+
+        .delete-btn {
+            background-color: #c62828;
+            color: white;
+        }
+
+        .delete-btn:hover {
+            background-color: #da190b;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .message.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .message.active {
+            display: block;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <img src="../../uploads/images.png" alt="TSMC Logo" class="logo-img">
+            <span>Manage Customers</span>
+        </div>
+        <a href="manufacturer_dashboard.html" class="back-btn">← Back to Dashboard</a>
+    </header>
+
+    <div class="container">
+        <h1>Customer Management</h1>
+
+        <!-- Message Display -->
+        <div id="message" class="message"></div>
+
+        <!-- Add Customer Button -->
+        <button class="btn" onclick="showAddForm()">+ Add New Customer</button>
+
+        <!-- Add/Edit Customer Form -->
+        <div id="customerForm" class="form-container">
+            <h2 id="formTitle">Add New Customer</h2>
+            <form id="addEditForm" onsubmit="saveCustomer(event)">
+                <input type="hidden" id="customerId" value="">
+                
+                <div class="form-group">
+                    <label for="customerName">Customer Name *</label>
+                    <input type="text" id="customerName" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email *</label>
+                    <input type="email" id="email" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Phone *</label>
+                    <input type="tel" id="phone" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="company">Company</label>
+                    <input type="text" id="company">
+                </div>
+
+                <div class="form-group">
+                    <label for="address">Address</label>
+                    <textarea id="address"></textarea>
+                </div>
+
+                <div>
+                    <button type="submit" class="btn">Save Customer</button>
+                    <button type="button" class="btn btn-secondary" onclick="hideForm()">Cancel</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Customers Table -->
+        <div class="table-container">
+            <h2>All Customers</h2>
+            <div id="loadingDiv" class="loading">Loading customers...</div>
+            <div id="noDataDiv" class="no-data" style="display: none;">No customers found. Add your first customer!</div>
+            <table id="customersTable" style="display: none;">
+                <thead>
+                    <tr>
+                        <th>Customer Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Company</th>
+                        <th>Date Added</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="customersList"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="../js/auth_guard.js"></script>
+    <script>
+        // API Configuration
+        const API_BASE_URL = 'http://localhost:8000/api';
+        let currentCustomers = [];
+
+        // Check authentication
+        function checkAuth() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                alert('Please login first');
+                window.location.href = '../login.html';
+                return false;
+            }
+            return true;
+        }
+
+        // Get auth headers
+        function getAuthHeaders() {
+            return {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + localStorage.getItem('token')
+            };
+        }
+
+        // Show message
+        function showMessage(text, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = text;
+            messageDiv.className = 'message ' + type + ' active';
+            
+            setTimeout(function() {
+                messageDiv.className = 'message';
+            }, 5000);
+        }
+
+        // Show add form
+        function showAddForm() {
+            document.getElementById('formTitle').textContent = 'Add New Customer';
+            document.getElementById('customerId').value = '';
+            document.getElementById('addEditForm').reset();
+            document.getElementById('customerForm').classList.add('active');
+        }
+
+        // Hide form
+        function hideForm() {
+            document.getElementById('customerForm').classList.remove('active');
+            document.getElementById('addEditForm').reset();
+        }
+
+        // Load all customers
+        async function loadCustomers() {
+            try {
+                const response = await fetch(API_BASE_URL + '/manufacturing/customers', {
+                    method: 'GET',
+                    headers: getAuthHeaders()
+                });
+
+                const data = await response.json();
+
+                document.getElementById('loadingDiv').style.display = 'none';
+
+                if (data.success && data.customers.length > 0) {
+                    currentCustomers = data.customers;
+                    displayCustomers(data.customers);
+                    document.getElementById('customersTable').style.display = 'table';
+                    document.getElementById('noDataDiv').style.display = 'none';
+                } else {
+                    document.getElementById('customersTable').style.display = 'none';
+                    document.getElementById('noDataDiv').style.display = 'block';
+                }
+            } catch (error) {
+                document.getElementById('loadingDiv').style.display = 'none';
+                showMessage('Error loading customers: ' + error.message, 'error');
+            }
+        }
+
+        // Display customers in table
+        function displayCustomers(customers) {
+            const tbody = document.getElementById('customersList');
+            tbody.innerHTML = '';
+
+            customers.forEach(function(customer) {
+                const tr = document.createElement('tr');
+                
+                const dateAdded = new Date(customer.createdAt).toLocaleDateString();
+                
+                tr.innerHTML = `
+                    <td>${customer.customerName}</td>
+                    <td>${customer.email}</td>
+                    <td>${customer.phone}</td>
+                    <td>${customer.company || '-'}</td>
+                    <td>${dateAdded}</td>
+                    <td>
+                        <button class="action-btn view-btn" onclick="viewCustomer('${customer.id}')">View</button>
+                        <button class="action-btn delete-btn" onclick="deleteCustomer('${customer.id}', '${customer.customerName}')">Delete</button>
+                    </td>
+                `;
+                
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Save customer (create or update)
+        async function saveCustomer(event) {
+            event.preventDefault();
+
+            const customerId = document.getElementById('customerId').value;
+            const customerData = {
+                customerName: document.getElementById('customerName').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                company: document.getElementById('company').value,
+                address: document.getElementById('address').value
+            };
+
+            try {
+                const response = await fetch(API_BASE_URL + '/manufacturing/customers', {
+                    method: 'POST',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify(customerData)
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    showMessage('Customer saved successfully!', 'success');
+                    hideForm();
+                    loadCustomers();
+                } else {
+                    // Show detailed error message
+                    let errorMsg = 'Error: ';
+                    if (response.status === 401) {
+                        errorMsg += 'Unauthorized - Please login again';
+                    } else if (response.status === 403) {
+                        errorMsg += 'Access denied - Admin rights required';
+                    } else {
+                        errorMsg += data.message || 'Failed to save customer';
+                    }
+                    showMessage(errorMsg, 'error');
+                    console.error('Full error:', data);
+                }
+            } catch (error) {
+                showMessage('Error saving customer: ' + error.message, 'error');
+                console.error('Network error:', error);
+            }
+        }
+
+        // View customer details
+        function viewCustomer(customerId) {
+            const customer = currentCustomers.find(c => c.id === customerId);
+            if (customer) {
+                let details = 'Customer Details:\n\n';
+                details += 'Name: ' + customer.customerName + '\n';
+                details += 'Email: ' + customer.email + '\n';
+                details += 'Phone: ' + customer.phone + '\n';
+                details += 'Company: ' + (customer.company || 'N/A') + '\n';
+                details += 'Address: ' + (customer.address || 'N/A') + '\n';
+                details += 'Added: ' + new Date(customer.createdAt).toLocaleString();
+                
+                alert(details);
+            }
+        }
+
+        // Delete customer
+        async function deleteCustomer(customerId, customerName) {
+            if (!confirm('Are you sure you want to delete customer: ' + customerName + '?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(API_BASE_URL + '/manufacturing/customers/' + customerId, {
+                    method: 'DELETE',
+                    headers: getAuthHeaders()
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showMessage('Customer deleted successfully!', 'success');
+                    loadCustomers();
+                } else {
+                    showMessage('Error: ' + data.message, 'error');
+                }
+            } catch (error) {
+                showMessage('Error deleting customer: ' + error.message, 'error');
+            }
+        }
+
+        // Initialize page
+        if (checkAuth()) {
+            loadCustomers();
+        }
+    </script>
+</body>
+</html>
